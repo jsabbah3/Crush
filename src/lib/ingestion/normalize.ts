@@ -66,7 +66,24 @@ export type IngestedJob = {
   salaryMin?: number | null;
   salaryMax?: number | null;
   currency?: string;
+  /** Boards whose list omits the posting text (Rippling, SmartRecruiters)
+   *  fetch it per job — only for roles we don't hold yet. */
+  describe?: () => Promise<string>;
 };
+
+/** fetch() that gives up after `ms` — board APIs occasionally hang. */
+export async function fetchJson<T>(url: string, init: RequestInit = {}, ms = 15_000): Promise<T | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    const res = await fetch(url, { ...init, signal: controller.signal, cache: "no-store" });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`${new URL(url).hostname}: HTTP ${res.status}`);
+    return (await res.json()) as T;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /**
  * Extract a salary range from a job description.

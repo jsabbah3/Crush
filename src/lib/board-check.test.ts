@@ -37,3 +37,18 @@ test("pulls boards out of careers pages", () => {
   assert.ok(!links.some((l) => l.slug === "embed"));
   assert.deepEqual(boardLinks(`<a href="https://jobs.gem.com/gem">Powered by Gem</a>`), []);
 });
+
+test("reads Workable, Rippling, SmartRecruiters and Breezy links", () => {
+  const html = `
+    <a href="https://apply.workable.com/huggingface/">Jobs</a> <a href="https://apply.workable.com/j/81B46579FE">one job</a>
+    <a href="https://ats.rippling.com/rudderstack-careers/jobs">Careers</a>
+    <a href="https://careers.smartrecruiters.com/WesternDigital">Careers</a>
+    <script src="https://assets-cdn.breezy.hr/x.js"></script><a href="https://zero-hash.breezy.hr/">Jobs</a>`;
+  const found = boardLinks(html).map((b) => `${b.type}:${b.slug}`);
+  assert.deepEqual(found.sort(), [
+    "breezy:zero-hash",
+    "rippling:rudderstack-careers",
+    "smartrecruiters:WesternDigital",
+    "workable:huggingface",
+  ]);
+});

@@ -6,7 +6,13 @@ import { fetchAshbyJobs } from "./ashby";
 import { fetchGemJobs } from "./gem";
 import { fetchRemotiveJobs, normalizeCompanyName } from "./remotive";
 import { fetchTheMuseJobs } from "./the-muse";
-import type { IngestedJob } from "./normalize";
+import { type IngestedJob, parseSalary } from "./normalize";
+import { fetchWorkableJobs } from "./workable";
+import { fetchRipplingJobs } from "./rippling";
+import { fetchSmartRecruitersJobs } from "./smartrecruiters";
+import { fetchBreezyJobs } from "./breezy";
+import { roleFunction } from "@/lib/role-function";
+import { ATS_SOURCES } from "@/lib/ats-sources";
 
 type UserPrefs = {
   seniority?: string[];
@@ -28,6 +34,23 @@ export type IngestionResult = {
 const FRESH_MS = 3 * 86_400_000;
 function isFresh(postedAt: Date | null): boolean {
   return !!postedAt && Date.now() - postedAt.getTime() < FRESH_MS;
+}
+
+/** Posting text per job, for boards whose list omits it. Capped per company
+ *  per run (a 900-role Workday board's first ingest); the rest is filled in
+ *  on later runs. */
+const DESCRIBE_CAP = 150;
+async function describe(jobs: IngestedJob[]) {
+  const todo = jobs.filter((j) => j.describe && !j.description).slice(0, DESCRIBE_CAP);
+  for (let i = 0; i < todo.length; i += 6) {
+    await Promise.all(todo.slice(i, i + 6).map(async (j) => {
+      j.description = await j.describe!().catch(() => "");
+      if (j.salaryMin == null) {
+        const s = parseSalary(j.description);
+        if (s) Object.assign(j, { salaryMin: s.min, salaryMax: s.max, currency: s.currency });
+      }
+    }));
+  }
 }
 
 async function persistJobs(
@@ -77,6 +100,7 @@ async function persistJobs(
         data: {
           status: "ACTIVE",
           title,
+          roleFunction: roleFunction(title),
           description: job.description,
           type: job.type,
           location,
@@ -93,10 +117,28 @@ async function persistJobs(
   for (let i = 0; i < updates.length; i += 25) await Promise.all(updates.slice(i, i + 25));
 
   const incoming = fetched.filter((j) => !existingById.has(j.externalJobId));
+  await describe(incoming);
+  // Roles from an earlier run whose text we didn't get to (the per-run cap).
+  const undescribed = fetched.filter((j) => j.describe && existingById.has(j.externalJobId));
+  if (undescribed.length) {
+    const empty = new Set((await prisma.job.findMany({
+      where: { companyId, description: "", externalJobId: { in: undescribed.map((j) => j.externalJobId) } },
+      select: { externalJobId: true },
+    })).map((j) => j.externalJobId));
+    const fill = undescribed.filter((j) => empty.has(j.externalJobId));
+    await describe(fill);
+    for (const j of fill.filter((j) => j.description)) {
+      await prisma.job.updateMany({
+        where: { companyId, externalJobId: j.externalJobId },
+        data: { description: j.description, salaryMin: j.salaryMin ?? null, salaryMax: j.salaryMax ?? null, currency: j.currency ?? "USD" },
+      });
+    }
+  }
   const created = incoming.length
     ? await prisma.job.createManyAndReturn({
         data: incoming.map((job) => ({
           title: job.title.trim(),
+          roleFunction: roleFunction(job.title),
           slug: buildSlug(companySlug, job.externalJobId),
           description: job.description,
           type: job.type,
@@ -210,7 +252,7 @@ async function closeStaleJobs(companyId: string, fetchedIds: string[]): Promise<
 async function runAtsIngestion(): Promise<IngestionResult> {
   const companies = await prisma.company.findMany({
     where: {
-      sourceType: { in: ["greenhouse", "lever", "ashby", "gem"] },
+      sourceType: { in: [...ATS_SOURCES] },
       sourceId: { not: null },
     },
   });
@@ -246,6 +288,10 @@ export function fetchAtsJobs(sourceType: string, sourceId: string): Promise<Inge
     case "lever":      return fetchLeverJobs(sourceId);
     case "ashby":      return fetchAshbyJobs(sourceId);
     case "gem":        return fetchGemJobs(sourceId);
+    case "workable":   return fetchWorkableJobs(sourceId);
+    case "rippling":   return fetchRipplingJobs(sourceId);
+    case "smartrecruiters": return fetchSmartRecruitersJobs(sourceId);
+    case "breezy":     return fetchBreezyJobs(sourceId);
     default:           return Promise.resolve([]);
   }
 }

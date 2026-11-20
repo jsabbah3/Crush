@@ -6,13 +6,14 @@
  *   npx tsx --env-file=.env.local scripts/ingest-ats-catchup.ts
  */
 import { prisma } from "../src/lib/prisma";
+import { ATS_SOURCES } from "../src/lib/ats-sources";
 import { ingestCompanyById } from "../src/lib/ingestion";
 
 const CONCURRENCY = 6;
 
 async function main() {
   const companies = await prisma.company.findMany({
-    where: { sourceType: { in: ["greenhouse", "lever", "ashby", "gem"] }, sourceId: { not: null } },
+    where: { sourceType: { in: [...ATS_SOURCES] }, sourceId: { not: null } },
     select: { id: true, name: true },
     orderBy: { name: "asc" },
   });

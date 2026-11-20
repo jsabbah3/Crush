@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { ATS_SOURCES } from "@/lib/ats-sources";
 import { fetchAtsJobs } from "@/lib/ingestion";
 import type { CompanySource } from "@/generated/prisma/enums";
 
@@ -14,7 +15,7 @@ type CompanyResult = { name: string; slug: string; live: number; missing: number
  */
 export async function runCoverageCheck() {
   const ats = {
-    sourceType: { in: ["greenhouse", "lever", "ashby", "gem"] as CompanySource[] },
+    sourceType: { in: [...ATS_SOURCES] as CompanySource[] },
     sourceId: { not: null },
   };
   const listed = await prisma.company.findMany({

@@ -78,10 +78,24 @@ model Company {
   insights            CompanyInsight[]
   linkedInConnections LinkedInConnection[]
   roleSnapshots       CompanyRoleSnapshot[]
+  slugRedirects       CompanySlugRedirect[]
 
   @@index([listedAt])
   @@index([recentlyFundedAt])
   @@map("companies")
+}
+
+/// The URL of a duplicate company record that was merged into this one
+/// (scripts/merge-duplicates.ts) — /companies/<slug> redirects here.
+model CompanySlugRedirect {
+  slug      String   @id
+  companyId String   @map("company_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@map("company_slug_redirects")
 }
 
 // One row per nightly coverage check: a sample of job boards compared live
@@ -136,6 +150,8 @@ model Job {
   updatedAt   DateTime  @updatedAt @map("updated_at")
 
   externalJobId String? @map("external_job_id")
+  /// What kind of role it is ("sales", "engineering", …) — see lib/role-function.
+  roleFunction  String? @map("role_function")
 
   companyId String  @map("company_id") @db.Uuid
   company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
@@ -143,6 +159,7 @@ model Job {
   matches Match[]
 
   @@unique([companyId, externalJobId])
+  @@index([roleFunction, status])
   @@map("jobs")
 }
 
@@ -172,9 +189,31 @@ model Collection {
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
 
-  companies CollectionCompany[]
+  companies     CollectionCompany[]
+  subscriptions CollectionSubscription[]
 
   @@map("collections")
+}
+
+/// A weekly "new roles at <collection>" email, by email address alone — no
+/// account needed. Confirmed by a link before anything else is sent.
+model CollectionSubscription {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String
+  collectionId String     @map("collection_id") @db.Uuid
+  /// Only this kind of role ("sales"), or every role when null.
+  roleFunction String?    @map("role_function")
+  token        String     @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  confirmedAt  DateTime?  @map("confirmed_at")
+  unsubscribedAt DateTime? @map("unsubscribed_at")
+  lastSentAt   DateTime?  @map("last_sent_at")
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
+  @@unique([email, collectionId, roleFunction])
+  @@index([collectionId])
+  @@map("collection_subscriptions")
 }
 
 model CollectionCompany {
@@ -214,6 +253,10 @@ enum CompanySource {
   ashby
   gem
   workday
+  workable
+  rippling
+  smartrecruiters
+  breezy
   manual
 
   @@map("company_source")

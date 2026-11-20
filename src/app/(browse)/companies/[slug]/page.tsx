@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { ExternalLink, Users, Rss, BookOpen } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -120,7 +120,12 @@ export default async function CompanyDetailPage({
       : null,
   ]);
 
-  if (!company) notFound();
+  if (!company) {
+    // A duplicate record merged into another keeps its old URL working.
+    const moved = await prisma.companySlugRedirect.findUnique({ where: { slug }, select: { company: { select: { slug: true } } } });
+    if (moved) permanentRedirect(`/companies/${moved.company.slug}`);
+    notFound();
+  }
 
   // Private companies (no ATS/tag/industry signal) are only visible to
   // whoever is already tracking them — see isCompanyPublic(). This is what

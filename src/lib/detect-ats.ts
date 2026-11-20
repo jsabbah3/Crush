@@ -6,7 +6,7 @@
 
 const TIMEOUT_MS = 6000;
 
-export type AtsType = "greenhouse" | "lever" | "ashby" | "gem";
+export type AtsType = "greenhouse" | "lever" | "ashby" | "gem" | "workable" | "rippling" | "smartrecruiters" | "breezy";
 
 export type AtsMatch = {
   type: AtsType;
@@ -35,6 +35,10 @@ async function probeAts(type: AtsType, slug: string): Promise<number | null> {
       lever:      `https://api.lever.co/v0/postings/${slug}?mode=json`,
       ashby:      `https://api.ashbyhq.com/posting-api/job-board/${slug}`,
       gem:        `https://api.gem.com/job_board/v0/${encodeURIComponent(slug)}/job_posts/`,
+      workable:   `https://apply.workable.com/api/v1/widget/accounts/${encodeURIComponent(slug)}`,
+      rippling:   `https://api.rippling.com/platform/api/ats/v1/board/${encodeURIComponent(slug)}/jobs`,
+      smartrecruiters: `https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(slug)}/postings?limit=1`,
+      breezy:     `https://${encodeURIComponent(slug)}.breezy.hr/json`,
     };
     const res = await fetchWithTimeout(urls[type]);
     if (!res.ok) return null;
@@ -51,6 +55,13 @@ async function probeAts(type: AtsType, slug: string): Promise<number | null> {
     if (type === "ashby")      return jobsLength();
     if (type === "lever")      return Array.isArray(data) ? data.length : null;
     if (type === "gem")        return Array.isArray(data) ? data.length : null;
+    if (type === "workable")   return jobsLength();
+    if (type === "rippling")   return Array.isArray(data) ? data.length : null;
+    if (type === "breezy")     return Array.isArray(data) ? data.length : null;
+    if (type === "smartrecruiters") {
+      const total = (data as { totalFound?: unknown } | null)?.totalFound;
+      return typeof total === "number" ? total : null;
+    }
     return null;
   } catch {
     return null;
@@ -89,9 +100,16 @@ const BOARD_LINKS: [AtsType, RegExp][] = [
   ["greenhouse", /(?:job-boards|boards)(?:\.eu)?\.greenhouse\.io\/(?:embed\/job_board(?:\/js)?\?for=)?([A-Za-z0-9_-]+)/g],
   ["lever", /jobs\.lever\.co\/([A-Za-z0-9._-]+)/g],
   ["gem", /jobs\.gem\.com\/([A-Za-z0-9._-]+)/g],
+  ["workable", /apply\.workable\.com\/([A-Za-z0-9_-]+)/g],
+  ["rippling", /ats\.rippling\.com\/(?:[a-z]{2}-[A-Z]{2}\/)?([A-Za-z0-9_-]+)/g],
+  ["smartrecruiters", /(?:jobs|careers)\.smartrecruiters\.com\/([A-Za-z0-9_-]+)/g],
+  ["breezy", /\b([a-z0-9-]+)\.breezy\.hr/g],
 ];
 // Bits of URLs, and the ATS vendors' own boards ("Powered by Gem" links).
-const NOT_SLUGS = new Set(["embed", "api", "v1", "js", "job_board", "job_app", "jobs", "posting-api", "gem", "ashby", "greenhouse", "lever"]);
+const NOT_SLUGS = new Set([
+  "embed", "api", "v1", "js", "job_board", "job_app", "jobs", "posting-api", "gem", "ashby", "greenhouse", "lever",
+  "j", "workable", "rippling", "smartrecruiters", "oneclick-ui", "assets-cdn", "app", "www", "marketing", "breezy",
+]);
 const CAREER_PATHS = ["", "/careers", "/jobs", "/company/careers", "/about/careers", "/join"];
 const CAREER_HREF = /href=["']([^"'#]*(?:career|jobs|join-us|hiring|work-with-us|open-roles)[^"'#]*)["']/gi;
 

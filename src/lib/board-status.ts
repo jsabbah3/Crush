@@ -1,4 +1,5 @@
-import { CompanySource } from "@/generated/prisma/enums";
+import type { CompanySource } from "@/generated/prisma/enums";
+import { ATS_SOURCES } from "@/lib/ats-sources";
 
 const BOARD_NAMES: Partial<Record<CompanySource, string>> = {
   greenhouse: "Greenhouse",
@@ -6,16 +7,14 @@ const BOARD_NAMES: Partial<Record<CompanySource, string>> = {
   ashby: "Ashby",
   gem: "Gem",
   workday: "Workday",
+  workable: "Workable",
+  rippling: "Rippling",
+  smartrecruiters: "SmartRecruiters",
+  breezy: "Breezy",
 };
 
-// The boards ingestion can actually read today. Workday is in the enum but
-// has no fetcher, so a Workday company is "found, not yet readable".
-const READABLE: CompanySource[] = [
-  CompanySource.greenhouse,
-  CompanySource.lever,
-  CompanySource.ashby,
-  CompanySource.gem,
-];
+// The boards ingestion can actually read.
+const READABLE: readonly CompanySource[] = ATS_SOURCES;
 
 export type BoardStatus =
   | { connected: true; board: string }
