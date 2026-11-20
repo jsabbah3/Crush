@@ -3,8 +3,8 @@
  * and "CultureAmp" — two pages, followers and collection spots split
  * between them, usually one with the job board and one without.
  *
- * Duplicates are records with the same website, or the same name where only
- * one has a website. Left alone:
+ * Duplicates are records reading the same job board, with the same website,
+ * or with the same name where only one has a website. Left alone:
  *   - companies with several real job boards on one website (3 Day Blinds
  *     Sales / Corporate) — each board is a record of its own on purpose;
  *   - any group where a record to be merged away has a user's application
@@ -50,18 +50,40 @@ const select = {
 type C = Awaited<ReturnType<typeof load>>[number];
 const load = () => prisma.company.findMany({ select });
 
+/** Its board is named for it: greenhouse:fireblocks is Fireblocks', not Dynamic Labs'. */
+const boardNamedFor = (c: C) => {
+  const slug = (c.sourceId ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return !!slug && (slug === strictName(c.name) || slug === looseName(c.name) || slug === stem(host(c.website)));
+};
+
 const score = (c: C) =>
-  c._count.jobs * 1000 + c._count.trackedBy * 100 + c._count.collections * 10 + c._count.insights * 5 +
-  (c.sourceType !== "manual" ? 3 : 0) + (c.website ? 1 : 0);
+  c._count.jobs * 1000 + c._count.trackedBy * 100 + (boardNamedFor(c) ? 50 : 0) + c._count.collections * 10 +
+  c._count.insights * 5 + (c.sourceType !== "manual" ? 3 : 0) + (c.website ? 1 : 0);
+
+// Board ids that are bits of a URL, not a company (boards.greenhouse.io/embed/…).
+const JUNK_BOARD = /^(?:embed|api|v1|js|jobs|job_board|job_app)$/i;
 
 function groups(all: C[]): C[][] {
+  const out: C[][] = [];
+  const taken = new Set<string>();
+  const add = (g: C[]) => {
+    const fresh = g.filter((c) => !taken.has(c.id));
+    if (fresh.length > 1) { out.push(fresh); fresh.forEach((c) => taken.add(c.id)); }
+  };
+  // One job board, two records ("Mistral" / "Mistral AI" both reading ashby:mistral.ai).
+  const byBoard = new Map<string, C[]>();
+  for (const c of all) {
+    if (c.sourceType === "manual" || !c.sourceId || JUNK_BOARD.test(c.sourceId)) continue;
+    const k = `${c.sourceType}:${c.sourceId.toLowerCase()}`;
+    byBoard.set(k, [...(byBoard.get(k) ?? []), c]);
+  }
+  for (const g of byBoard.values()) add(g);
   const byHost = new Map<string, C[]>();
   for (const c of all) {
     const h = host(c.website);
-    if (h && !SHARED_HOST.test(h)) byHost.set(h, [...(byHost.get(h) ?? []), c]);
+    if (h && !SHARED_HOST.test(h) && !taken.has(c.id)) byHost.set(h, [...(byHost.get(h) ?? []), c]);
   }
-  const out = [...byHost.values()].filter((g) => g.length > 1);
-  const taken = new Set(out.flat().map((c) => c.id));
+  for (const g of byHost.values()) add(g);
   const sites = (g: C[]) => new Set(g.map((c) => host(c.website)).filter(Boolean)).size;
   const byName = (key: (n: string) => string) => {
     const m = new Map<string, C[]>();
@@ -73,9 +95,7 @@ function groups(all: C[]): C[][] {
     return m;
   };
   // Same name, and they don't name different websites.
-  for (const g of byName(strictName).values()) {
-    if (g.length > 1 && sites(g) <= 1) { out.push(g); g.forEach((c) => taken.add(c.id)); }
-  }
+  for (const g of byName(strictName).values()) if (sites(g) <= 1) add(g);
   // "Pika" and "Pika Labs": only when one has the website, its domain is the
   // bare name (pika.art), it has the job board, and the others are empty
   // records — no website, roles or followers of their own.
