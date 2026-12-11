@@ -29,7 +29,7 @@ export function CollectionSubscribe({
   return (
     <section
       aria-label="Weekly email"
-      className="border-y border-foreground/15 bg-paper px-4 py-4 sm:flex sm:items-center sm:gap-6 sm:px-5"
+      className="sheet px-4 py-4 sm:flex sm:items-center sm:gap-6 sm:px-5"
     >
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <Mail className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />

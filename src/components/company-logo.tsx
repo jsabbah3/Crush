@@ -76,7 +76,7 @@ export function CompanyLogo({
       ) : (
         <span
           className={cn(
-            "flex size-full items-center justify-center font-heading font-bold italic leading-none",
+            "flex size-full items-center justify-center font-heading font-bold leading-none",
             inkFor(name),
           )}
         >

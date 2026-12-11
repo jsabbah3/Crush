@@ -38,7 +38,7 @@ export default async function BrowseLayout({
           user={profile ?? { email: authUser.email!, name: null, avatarUrl: null }}
           unreadMatches={unreadMatches}
         />
-        <main className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10">{children}</main>
+        <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-7 sm:py-10">{children}</main>
       </div>
     );
   }
@@ -46,7 +46,7 @@ export default async function BrowseLayout({
   return (
     <div className="min-h-screen bg-background">
       <SiteNav user={null} />
-      <main className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10">{children}</main>
+      <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-7 sm:py-10">{children}</main>
     </div>
   );
 }

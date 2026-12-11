@@ -105,7 +105,7 @@ export async function YourList({ userId }: { userId: string }) {
       ) : (
         <div className="space-y-3">
           {unconnected > 0 && (
-            <p className="border-l-[3px] border-clay bg-kraft-soft/60 px-4 py-3 text-sm leading-relaxed">
+            <p className="rounded-lg bg-muted px-4 py-3 text-sm leading-relaxed">
               <span className="font-semibold">
                 We can&apos;t see the job board for {unconnected} of your {tracked.length}{" "}
                 {tracked.length === 1 ? "company" : "companies"} yet.
@@ -117,7 +117,7 @@ export async function YourList({ userId }: { userId: string }) {
             </p>
           )}
 
-          <ol className="border-t-[3px] border-foreground">
+          <ol className="sheet divide-y divide-border overflow-hidden">
             {tracked.map((tc, i) => {
               const visible = canSee(tc);
               const look = outlook.get(tc.companyId);
@@ -126,13 +126,13 @@ export async function YourList({ userId }: { userId: string }) {
                 <RemovableRow key={tc.id} trackedId={tc.id} name={tc.company.name}>
                   <Link
                     href={`/companies/${tc.company.slug}`}
-                    className="group grid grid-cols-[2.25rem_auto_1fr] items-center gap-x-3 gap-y-1 py-3 pl-1 pr-10 hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[2.5rem_auto_1fr_auto]"
+                    className="group grid grid-cols-[1.75rem_auto_1fr] items-center gap-x-3 gap-y-1 py-3 pl-4 pr-12 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[1.75rem_auto_1fr_auto]"
                   >
-                    <Rank n={i + 1} className="text-xl text-muted-foreground" />
+                    <Rank n={i + 1} className="text-sm text-muted-foreground" />
                     <CompanyLogo name={tc.company.name} website={tc.company.website} size="sm" />
                     <div className="min-w-0">
                       <p className="flex items-center gap-2">
-                        <span className="truncate font-heading text-lg font-semibold leading-snug tracking-[-0.01em] group-hover:text-primary">
+                        <span className="truncate text-[0.9375rem] font-semibold leading-snug group-hover:underline">
                           {tc.company.name}
                         </span>
                         {tc._count.matches > 0 && (
@@ -157,7 +157,7 @@ export async function YourList({ userId }: { userId: string }) {
                           </p>
                         )
                       ) : (
-                        <p className="label-caps pt-0.5 text-clay">Board not connected</p>
+                        <p className="pt-0.5 text-xs font-semibold text-muted-foreground">Board not connected</p>
                       )}
                     </div>
                     <p className="col-start-3 font-mono text-xs tabular-nums text-muted-foreground sm:col-start-auto sm:text-right">
@@ -185,12 +185,12 @@ export async function YourList({ userId }: { userId: string }) {
               All collections <ArrowRight className="size-3.5" />
             </Link>
           </div>
-          <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {collections.map((col) => (
               <Link
                 key={col.id}
                 href={`/collections/${col.slug}`}
-                className="group flex flex-col gap-3 border-t border-foreground py-4"
+                className="sheet group flex flex-col gap-3 p-4 hover:bg-muted/40"
               >
                 <div className="flex gap-1.5">
                   {col.companies.map(({ company }) => (

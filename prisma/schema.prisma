@@ -49,6 +49,10 @@ model Company {
   description  String?
   website      String?
   logoUrl      String?       @map("logo_url")
+  /// The company's own share image (og:image) — the cover on its card.
+  coverUrl     String?       @map("cover_url")
+  /// Last time we looked for a cover, found or not.
+  coverCheckedAt DateTime?   @map("cover_checked_at")
   industry     String?
   headquarters String?
   size         CompanySize?

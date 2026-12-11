@@ -144,7 +144,7 @@ export function RoleList({ jobs, total }: { jobs: Job[]; total?: number }) {
           Nothing open with that in the title. Clear the filter, or follow the company and we&apos;ll email you when one does.
         </p>
       ) : (
-        <ul className="divide-y divide-border border-y border-foreground/20">
+        <ul className="sheet divide-y divide-border overflow-hidden">
           {visible.map((job) => (
             <li key={job.id}>
               {job.url ? (

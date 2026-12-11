@@ -45,7 +45,7 @@ export function WatchBrief({
   const open = () => setEditing(true);
 
   return (
-    <div className="border-y border-foreground/80 py-3">
+    <div className="sheet px-5 py-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <p className="max-w-[70ch] leading-relaxed">
           Watching{" "}
@@ -93,7 +93,7 @@ export function WatchBrief({
       </div>
 
       {editing && (
-        <div className="mt-4 space-y-3 border-t border-foreground/15 pt-4">
+        <div className="mt-4 space-y-3 border-t border-border pt-4">
           <p className="text-sm text-muted-foreground">
             Titles are matched against every new posting at the companies on your list. Broad (&ldquo;account
             executive&rdquo;) or narrow (&ldquo;enterprise AE&rdquo;) both work.

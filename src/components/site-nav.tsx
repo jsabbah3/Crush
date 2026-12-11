@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { signInWithGoogle, signOut } from "@/app/actions/auth";
 import { ThemeToggleButton } from "@/components/theme-toggle";
-import { Rule, Wordmark } from "@/components/brand";
+import { Wordmark } from "@/components/brand";
 import { cn } from "@/lib/utils";
 
 type User = { email: string; name: string | null; avatarUrl: string | null } | null;
@@ -33,9 +33,9 @@ export function SiteNav({ user }: { user: User }) {
 
   return (
     <>
-      <header className="sticky top-0 z-20 bg-background/92 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-5 sm:gap-8">
+      <header className="sticky top-0 z-30 border-b border-border bg-paper/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-7">
+          <div className="flex min-w-0 items-center gap-6 sm:gap-9">
             <Link
               href={user ? "/dashboard" : "/"}
               aria-label="Crush — home"
@@ -43,7 +43,7 @@ export function SiteNav({ user }: { user: User }) {
             >
               <Wordmark />
             </Link>
-            <nav className="hidden items-center gap-5 sm:flex">
+            <nav className="hidden h-16 items-stretch gap-6 sm:flex">
               {NAV_LINKS.filter((l) => !l.authOnly || user).map(({ href, label }) => {
                 const active = pathname.startsWith(href);
                 return (
@@ -52,19 +52,20 @@ export function SiteNav({ user }: { user: User }) {
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative py-1 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 rounded-sm",
-                      active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                      "flex items-center text-[0.9375rem] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60",
+                      active
+                        ? "text-foreground shadow-[inset_0_-2px_0_var(--foreground)]"
+                        : "text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {label}
-                    {active && <span className="absolute inset-x-0 -bottom-0.5 h-0.5 bg-primary" />}
                   </Link>
                 );
               })}
             </nav>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-2">
             <ThemeToggleButton className="hidden sm:inline-flex" />
             {user ? (
               <DropdownMenu>
@@ -104,12 +105,12 @@ export function SiteNav({ user }: { user: User }) {
                   Browse
                 </Link>
                 <form action={signInWithGoogle} className="hidden sm:block">
-                  <Button size="sm" type="submit" variant="ghost" className="text-muted-foreground hover:text-foreground">
+                  <Button type="submit" variant="tonal">
                     Log in
                   </Button>
                 </form>
                 <form action={signInWithGoogle}>
-                  <Button size="sm" type="submit" variant="ink" className="h-8 px-3">
+                  <Button type="submit">
                     Start your list
                   </Button>
                 </form>
@@ -117,7 +118,6 @@ export function SiteNav({ user }: { user: User }) {
             )}
           </div>
         </div>
-        <Rule />
       </header>
     </>
   );

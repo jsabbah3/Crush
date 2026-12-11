@@ -11,6 +11,7 @@ import { SuggestedRoles } from "@/components/suggested-roles";
 import { TrackedRoles } from "@/components/tracked-roles";
 import { StatusPicker, type AppStatus } from "@/components/status-picker";
 import { CompanyGroups } from "@/components/company-groups";
+import { MatchBoard, type CompanyStats } from "@/components/match-board";
 import { getAlsoOpen } from "@/lib/also-open";
 import { WatchBrief } from "@/components/watch-brief";
 import { EmptyState, PageHeader, Rank } from "@/components/brand";
@@ -19,7 +20,7 @@ import { cn } from "@/lib/utils";
 import { roleKey } from "@/lib/role-key";
 import { ApplicationStatus } from "@/generated/prisma/enums";
 
-export const metadata = { title: "Today — Crush" };
+export const metadata = { title: "Your roles — Crush" };
 
 type UserPrefs = {
   seniority?: string[];
@@ -57,6 +58,26 @@ const jobSelect = {
   postedAt: true, companyId: true,
   company: { select: { name: true, slug: true, website: true } },
 } as const;
+
+/** The board's company facts: cover, open roles, posted this week. */
+async function boardStats(companyIds: string[]): Promise<Record<string, CompanyStats>> {
+  if (companyIds.length === 0) return {};
+  const weekAgo = new Date(Date.now() - 7 * 86_400_000);
+  const [covers, open, fresh] = await Promise.all([
+    prisma.company.findMany({ where: { id: { in: companyIds } }, select: { id: true, coverUrl: true } }),
+    prisma.job.groupBy({ by: ["companyId"], where: { companyId: { in: companyIds }, status: "ACTIVE" }, _count: true }),
+    prisma.job.groupBy({
+      by: ["companyId"],
+      where: { companyId: { in: companyIds }, status: "ACTIVE", createdAt: { gte: weekAgo } },
+      _count: true,
+    }),
+  ]);
+  const openBy = new Map(open.map((o) => [o.companyId, o._count]));
+  const freshBy = new Map(fresh.map((f) => [f.companyId, f._count]));
+  return Object.fromEntries(
+    covers.map((c) => [c.id, { coverUrl: c.coverUrl, open: openBy.get(c.id) ?? 0, newThisWeek: freshBy.get(c.id) ?? 0 }]),
+  );
+}
 
 /**
  * Today: the inbox. What opened at the companies on your list, and nothing
@@ -109,11 +130,11 @@ export default async function TodayPage({
           Crush only emails when a role you want opens at a company you named. It needs both.
         </PageHeader>
 
-        <ol className="border-t-[3px] border-foreground">
-          <li className="grid grid-cols-[2.5rem_1fr] gap-x-3 border-b border-foreground/15 py-6">
-            <Rank n={1} className={cn("text-3xl", trackedRoles.length > 0 ? "text-muted-foreground" : "text-primary")} />
+        <ol className="space-y-4">
+          <li className="sheet grid grid-cols-[2.75rem_1fr] gap-x-3 p-6">
+            <span className={cn("flex size-9 items-center justify-center rounded-full font-heading font-bold", trackedRoles.length > 0 ? "bg-muted text-muted-foreground" : "bg-primary-soft text-primary")}>1</span>
             <div className="space-y-3">
-              <h2 className="font-heading text-2xl font-bold tracking-[-0.02em]">
+              <h2 className="font-heading text-xl font-bold tracking-[-0.03em]">
                 {trackedRoles.length > 0 ? "Your role — done" : "The role you want"}
               </h2>
               <p className="text-sm text-muted-foreground">
@@ -130,10 +151,10 @@ export default async function TodayPage({
               {trackedRoles.length === 0 && dbUser?.currentTitle && <SuggestedRoles currentTitle={dbUser.currentTitle} />}
             </div>
           </li>
-          <li className="grid grid-cols-[2.5rem_1fr] gap-x-3 border-b border-foreground/15 py-6">
-            <Rank n={2} className={cn("text-3xl", tracked.length > 0 ? "text-muted-foreground" : "text-primary")} />
+          <li className="sheet grid grid-cols-[2.75rem_1fr] gap-x-3 p-6">
+            <span className={cn("flex size-9 items-center justify-center rounded-full font-heading font-bold", tracked.length > 0 ? "bg-muted text-muted-foreground" : "bg-primary-soft text-primary")}>2</span>
             <div className="space-y-3">
-              <h2 className="font-heading text-2xl font-bold tracking-[-0.02em]">
+              <h2 className="font-heading text-xl font-bold tracking-[-0.03em]">
                 {tracked.length > 0
                   ? `Your list — ${tracked.length} ${tracked.length === 1 ? "company" : "companies"}`
                   : "The companies you'd leave for"}
@@ -235,6 +256,8 @@ export default async function TodayPage({
     });
   }
 
+  const stats = showOpen ? await boardStats(inboxCompanyIds) : {};
+
   const also = showAlso ? await getAlsoOpen(companyIds, trackedRoles.map((r) => r.title), raw) : [];
 
   const title = showAlso
@@ -262,7 +285,7 @@ export default async function TodayPage({
       />
 
       {/* Tabs */}
-      <nav className="flex gap-6 border-b border-foreground/15" aria-label="Today">
+      <nav className="flex gap-6 border-b border-border" aria-label="Your roles">
         {[
           { href: "/dashboard", label: "Matches", count: inboxRoles as number | null, active: !showAlso },
           { href: "/dashboard?tab=also", label: "Also open", count: null, active: showAlso },
@@ -272,19 +295,19 @@ export default async function TodayPage({
             href={t.href}
             aria-current={t.active ? "page" : undefined}
             className={cn(
-              "-mb-px flex items-baseline gap-2 border-b-[3px] pb-2 text-sm font-semibold",
-              t.active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+              "-mb-px flex items-baseline gap-2 border-b-2 pb-2.5 text-[0.9375rem] font-medium",
+              t.active ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
             {t.label}
-            {t.count !== null && <span className="font-mono text-xs font-normal text-muted-foreground">{t.count}</span>}
+            {t.count !== null && <span className="text-xs font-semibold tabular-nums text-muted-foreground">{t.count}</span>}
           </Link>
         ))}
       </nav>
 
       {/* Matches: open vs applied */}
       {!showAlso && (
-        <div className="flex gap-2 text-xs font-semibold">
+        <div className="flex gap-1 rounded-full bg-muted p-1 text-[0.8125rem] font-semibold w-fit">
           {[
             { href: "/dashboard", label: `Open · ${inboxRoles}`, active: showOpen },
             { href: "/dashboard?view=applied", label: `Applied · ${appliedCount}`, active: showApplied },
@@ -294,8 +317,8 @@ export default async function TodayPage({
               href={f.href}
               aria-current={f.active ? "page" : undefined}
               className={cn(
-                "border px-2.5 py-1",
-                f.active ? "border-foreground bg-foreground text-background" : "border-foreground/25 text-muted-foreground hover:border-foreground hover:text-foreground",
+                "rounded-full px-3.5 py-1.5",
+                f.active ? "bg-paper text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {f.label}
@@ -326,12 +349,12 @@ export default async function TodayPage({
             through to an offer.
           </EmptyState>
         ) : (
-          <ol className="border-t border-foreground">
+          <ol className="sheet divide-y divide-border">
             {applied.map((app) => (
-              <li key={app.id} className="flex items-center gap-4 border-b border-foreground/15 px-1 py-3.5">
+              <li key={app.id} className="flex items-center gap-4 px-4 py-3.5">
                 <CompanyLogo name={app.job.company.name} website={app.job.company.website} size="sm" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-heading text-base font-semibold leading-snug">{app.job.title}</p>
+                  <p className="truncate text-[0.9375rem] font-semibold leading-snug">{app.job.title}</p>
                   <Link href={`/companies/${app.job.company.slug}`} className="text-xs text-muted-foreground hover:text-primary">
                     {app.job.company.name}
                   </Link>
@@ -339,7 +362,7 @@ export default async function TodayPage({
                     <p className="mt-0.5 truncate text-xs italic text-muted-foreground/70">{app.applicationNote}</p>
                   )}
                 </div>
-                <span className="hidden w-16 shrink-0 text-right font-mono text-xs text-muted-foreground sm:block">
+                <span className="hidden w-16 shrink-0 text-right text-xs tabular-nums text-muted-foreground sm:block">
                   {app.appliedAt
                     ? app.appliedAt.toLocaleDateString("en-US", { month: "short", day: "numeric" })
                     : "—"}
@@ -370,16 +393,16 @@ export default async function TodayPage({
           </EmptyState>
           {likely.length > 0 && (
             <section className="space-y-3">
-              <h2 className="label-caps text-graphite">Likeliest to open something next</h2>
-              <ol className="border-t border-foreground">
+              <h2 className="text-sm font-semibold">Likeliest to open something next</h2>
+              <ol className="sheet divide-y divide-border">
                 {likely.map((c, i) => (
-                  <li key={c.slug} className="border-b border-foreground/15">
-                    <Link href={`/companies/${c.slug}`} className="group flex items-baseline gap-3 px-1 py-3">
-                      <Rank n={i + 1} className="w-7 shrink-0 text-lg text-muted-foreground" />
-                      <CompanyLogo name={c.name} website={c.website} size="sm" className="size-6 translate-y-1" />
-                      <span className="truncate font-heading text-lg font-semibold group-hover:text-primary">{c.name}</span>
+                  <li key={c.slug}>
+                    <Link href={`/companies/${c.slug}`} className="group flex items-center gap-3 px-4 py-3">
+                      <Rank n={i + 1} className="w-5 shrink-0 text-sm text-muted-foreground" />
+                      <CompanyLogo name={c.name} website={c.website} size="sm" />
+                      <span className="truncate font-semibold group-hover:underline">{c.name}</span>
                       <span className="leader" />
-                      <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                         {c.matched} like yours in {OUTLOOK_DAYS}d{c.lastAt ? ` · last ${agoShort(c.lastAt)}` : ""}
                       </span>
                     </Link>
@@ -391,9 +414,8 @@ export default async function TodayPage({
         </div>
       ) : (
         <>
-          <CompanyGroups
-            mode="matches"
-            userId={authUser.id}
+          <MatchBoard
+            stats={stats}
             networkByCompanyId={networkByCompanyId}
             items={inbox.map((m) => ({
               job: m.job,
@@ -402,12 +424,12 @@ export default async function TodayPage({
             }))}
           />
           {connectionCount === 0 && (
-            <p className="flex items-start gap-3 border-l-[3px] border-foreground bg-wash/60 px-4 py-3 text-sm leading-relaxed">
+            <p className="flex items-start gap-3 rounded-lg bg-muted px-4 py-3 text-sm leading-relaxed">
               <Users className="mt-0.5 size-4 shrink-0 text-graphite" />
               <span>
                 You may already know someone at these companies. Import your LinkedIn connections and each match shows
                 who could refer you.{" "}
-                <Link href="/settings" className="font-semibold underline decoration-primary decoration-2 underline-offset-2 hover:text-primary">
+                <Link href="/settings" className="font-semibold text-primary hover:underline">
                   Import connections
                 </Link>
               </span>

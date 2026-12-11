@@ -7,9 +7,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-archivo);
-  --font-mono: var(--font-plex-mono);
-  --font-heading: var(--font-newsreader);
+  --font-sans: var(--font-instrument);
+  --font-mono: var(--font-instrument);
+  --font-heading: var(--font-archivo);
+  --color-primary-soft: var(--primary-soft);
   --color-paper: var(--paper);
   --color-graphite: var(--graphite);
   --color-wash: var(--wash);
@@ -65,76 +66,71 @@
   --animate-shimmer: shimmer 1.3s linear infinite;
 }
 
-/* ── Crush "The Shortlist" ────────────────────────────────────────────────
-   Crush is a short list: the handful of companies you'd actually leave for,
-   watched every morning. So the interface reads like the hot list in a weekly
-   magazine — cream newsprint, warm black ink, ranked numbers, hairline rules.
+/* ── Crush "Gallery" ──────────────────────────────────────────────────────
+   A portfolio wall of the companies worth leaving for: a light gallery
+   ground, white cards, near-black ink, and one colour — cobalt. Cobalt marks
+   a match, something new, and the one primary action on a screen. Everything
+   else is ink and grey.
 
-   Vermilion is the only colour. It marks a match, something new, and the one
-   primary action on a screen — never decoration. Everything else is ink.
-
+   Headlines are Archivo stretched wide; the interface is Instrument Sans.
    .paper-light re-declares the daylight inks on any element that must stay
    light whatever the theme (logo tiles: favicons are drawn for white).      */
 :root,
 .paper-light {
-  /* Newsprint. Cards are a sheet lighter than the page. */
-  --background: oklch(0.966 0.013 84);
-  --foreground: oklch(0.2 0.012 62);         /* warm black ink */
-  --paper: oklch(0.987 0.007 88);
+  --background: oklch(0.979 0.001 106);
+  --foreground: oklch(0.21 0 0);
+  --paper: oklch(1 0 0);
 
   --card: var(--paper);
   --card-foreground: var(--foreground);
   --popover: var(--paper);
   --popover-foreground: var(--foreground);
 
-  /* Vermilion — signal only. */
-  --primary: oklch(0.615 0.205 37);
-  --primary-deep: oklch(0.52 0.185 35);
-  --primary-foreground: oklch(0.985 0.008 88);
+  /* Cobalt — signal only. */
+  --primary: oklch(0.515 0.245 266);
+  --primary-deep: oklch(0.44 0.22 266);
+  --primary-foreground: oklch(1 0 0);
+  /* The cobalt wash behind tonal buttons and "new" tags. */
+  --primary-soft: oklch(0.955 0.025 272);
 
-  /* Graphite — the second ink: kickers at rest, "applied", your network. */
-  --graphite: oklch(0.43 0.016 62);
-  --wash: oklch(0.935 0.014 80);
+  --graphite: oklch(0.44 0.008 100);
+  --wash: oklch(0.955 0.003 106);
 
-  --secondary: oklch(0.94 0.013 82);
+  --secondary: oklch(0.955 0.003 106);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.94 0.013 82);
-  --muted-foreground: oklch(0.47 0.016 62);
-  --accent: oklch(0.925 0.016 80);
+  --muted: oklch(0.955 0.003 106);
+  --muted-foreground: oklch(0.5 0.009 100);
+  --accent: oklch(0.945 0.003 106);
   --accent-foreground: var(--foreground);
 
   --destructive: oklch(0.52 0.2 25);
 
-  --border: oklch(0.86 0.016 78);
-  --input: oklch(0.84 0.016 78);
-  --ring: var(--foreground);
+  --border: oklch(0.92 0.002 106);
+  --input: oklch(0.89 0.004 106);
+  --ring: var(--primary);
 
   --chart-1: var(--foreground);
   --chart-2: var(--graphite);
   --chart-3: var(--primary);
-  --chart-4: oklch(0.7 0.014 70);
-  --chart-5: oklch(0.86 0.014 78);
+  --chart-4: oklch(0.72 0.006 100);
+  --chart-5: oklch(0.88 0.004 100);
 
-  /* A highlighter swipe: "3 new". */
-  --note: oklch(0.94 0.045 50);
-  --note-foreground: oklch(0.5 0.17 37);
+  /* "3 new": cobalt on its wash. */
+  --note: var(--primary-soft);
+  --note-foreground: var(--primary);
 
-  /* Tan — tags, the manila of a file folder. */
-  --kraft: oklch(0.74 0.06 72);
-  --kraft-soft: oklch(0.93 0.03 80);
+  /* Neutral tag inks. Status is never red against green. */
+  --kraft: oklch(0.72 0.006 100);
+  --kraft-soft: var(--wash);
+  --moss: var(--foreground);
+  --moss-soft: var(--wash);
+  --clay: var(--graphite);
+  --clay-soft: var(--wash);
 
-  /* Status inks — deliberately not green: ink for "good", clay for "no". */
-  --moss: oklch(0.3 0.014 62);
-  --moss-soft: oklch(0.93 0.012 80);
-  --clay: oklch(0.5 0.06 55);
-  --clay-soft: oklch(0.935 0.022 70);
+  --ink-band: oklch(0.19 0 0);
+  --ink-band-foreground: oklch(0.97 0.002 106);
 
-  /* Full-bleed black band */
-  --ink-band: oklch(0.2 0.012 62);
-  --ink-band-foreground: oklch(0.96 0.012 85);
-
-  /* Newsprint is cut square. */
-  --radius: 0.125rem;
+  --radius: 0.5rem;
 
   --dur-fast: 140ms;
   --dur-med: 240ms;
@@ -149,45 +145,37 @@
   --sidebar-ring: var(--ring);
 }
 
-/* Late edition: the same page under a reading lamp. Warm black, never blue. */
+/* After hours: the same wall with the lights down. */
 .dark {
-  --background: oklch(0.165 0.008 62);
-  --foreground: oklch(0.935 0.014 85);
-  --paper: oklch(0.205 0.009 62);
+  --background: oklch(0.17 0 0);
+  --foreground: oklch(0.945 0.003 106);
+  --paper: oklch(0.215 0 0);
 
-  --primary: oklch(0.7 0.175 42);
-  --primary-deep: oklch(0.6 0.17 39);
-  --primary-foreground: oklch(0.16 0.01 62);
+  --primary: oklch(0.66 0.18 268);
+  --primary-deep: oklch(0.58 0.2 267);
+  --primary-foreground: oklch(0.15 0 0);
+  --primary-soft: oklch(0.28 0.06 268);
 
-  --graphite: oklch(0.78 0.014 80);
-  --wash: oklch(0.245 0.01 62);
+  --graphite: oklch(0.78 0.005 100);
+  --wash: oklch(0.25 0 0);
 
-  --secondary: oklch(0.24 0.01 62);
-  --muted: oklch(0.235 0.01 62);
-  --muted-foreground: oklch(0.72 0.014 80);
-  --accent: oklch(0.26 0.011 62);
+  --secondary: oklch(0.25 0 0);
+  --muted: oklch(0.25 0 0);
+  --muted-foreground: oklch(0.72 0.005 100);
+  --accent: oklch(0.27 0 0);
 
   --destructive: oklch(0.68 0.19 28);
 
-  --border: oklch(0.31 0.011 62);
-  --input: oklch(0.34 0.011 62);
+  --border: oklch(0.3 0 0);
+  --input: oklch(0.34 0 0);
 
-  --chart-4: oklch(0.5 0.012 70);
-  --chart-5: oklch(0.34 0.01 62);
+  --chart-4: oklch(0.5 0.004 100);
+  --chart-5: oklch(0.34 0 0);
 
-  --note: oklch(0.32 0.07 42);
-  --note-foreground: oklch(0.84 0.11 50);
+  --kraft: oklch(0.6 0.005 100);
 
-  --kraft: oklch(0.66 0.055 72);
-  --kraft-soft: oklch(0.3 0.03 75);
-
-  --moss: oklch(0.88 0.014 85);
-  --moss-soft: oklch(0.27 0.01 62);
-  --clay: oklch(0.74 0.06 60);
-  --clay-soft: oklch(0.3 0.03 65);
-
-  --ink-band: oklch(0.12 0.006 62);
-  --ink-band-foreground: oklch(0.935 0.014 85);
+  --ink-band: oklch(0.12 0 0);
+  --ink-band-foreground: oklch(0.945 0.003 106);
 }
 
 @layer base {
@@ -200,21 +188,6 @@
   body {
     @apply bg-background text-foreground;
   }
-  /* Paper tooth. Fixed, inert, and faint enough to feel rather than see. */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    pointer-events: none;
-    opacity: 0.04;
-    mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-  .dark body::after {
-    mix-blend-mode: soft-light;
-    opacity: 0.09;
-  }
   ::selection {
     background: var(--primary);
     color: var(--primary-foreground);
@@ -225,84 +198,81 @@
   h1, h2, h3 {
     text-wrap: balance;
   }
+  /* The display voice: Archivo stretched wide. */
+  .font-heading {
+    font-stretch: 115%;
+  }
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 @layer utilities {
   /* ── Type voices ─────────────────────────────────────────────────────── */
 
-  /* Small caps label: Archivo squeezed to its narrow width. */
+  /* Small label: a quiet line over a heading or beside a figure. */
   .label-caps {
-    font-family: var(--font-archivo);
-    font-stretch: 72%;
-    font-weight: 650;
-    font-size: 0.6875rem;
-    line-height: 1;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    letter-spacing: 0;
   }
-  /* Kicker: the small red caps over a magazine headline. */
+  /* Kicker: the cobalt line over a headline. */
   .kicker {
-    font-family: var(--font-archivo);
-    font-stretch: 72%;
-    font-weight: 700;
-    font-size: 0.6875rem;
-    line-height: 1;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.875rem;
+    line-height: 1.2;
     color: var(--primary);
   }
 
-  /* Rank numerals: 01, 02 … in the display face. */
+  /* Position numerals: 1, 2 … in the wide display face. */
   .rank {
-    font-family: var(--font-newsreader);
-    font-style: italic;
-    font-weight: 500;
-    font-variant-numeric: lining-nums;
+    font-family: var(--font-archivo);
+    font-stretch: 115%;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
     line-height: 1;
   }
 
   /* ── Rules ───────────────────────────────────────────────────────────── */
-  /* The masthead double rule: thick over thin. */
   .rule-double {
-    height: 6px;
-    border-top: 3px solid var(--foreground);
-    border-bottom: 1px solid var(--foreground);
+    height: 1px;
+    background: var(--border);
   }
-  /* A boxed item: hairline sides, heavy head rule. */
+  /* A boxed item: a white card. */
   .frame {
     background: var(--paper);
-    border: 1px solid var(--foreground);
-    border-top-width: 4px;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 1.6);
   }
-  /* Table-of-contents dot leaders between a name and its number. */
+  /* Spacer between a name and its number (no dots in this edition). */
   .leader {
     flex: 1 1 auto;
     min-width: 1.5rem;
-    align-self: baseline;
-    border-bottom: 1.5px dotted color-mix(in oklab, var(--foreground) 35%, transparent);
-    transform: translateY(-0.28em);
   }
 
   /* ── Logo tile ───────────────────────────────────────────────────────── */
   .tile {
     background: #fff;
-    border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
+    border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+    border-radius: calc(var(--radius) * 0.8);
   }
 
   /* ── Tag ──────────────────────────────────────────────────────────────── */
+  /* A small tinted label: text in its colour on a wash of the same. */
   .tag {
     display: inline-flex;
     align-items: center;
     gap: 0.35em;
-    padding: 0.34em 0.5em 0.3em;
-    border: 1px solid currentColor;
-    font-family: var(--font-archivo);
-    font-stretch: 72%;
-    font-weight: 700;
-    font-size: 0.6875rem;
-    line-height: 1;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    padding: 0.3em 0.55em;
+    border-radius: 0.3rem;
+    background: color-mix(in oklab, currentColor 10%, transparent);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.75rem;
+    line-height: 1.1;
     white-space: nowrap;
   }
   .tag-solid {
@@ -316,6 +286,16 @@
   .sheet {
     background: var(--paper);
     border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 1.6);
+  }
+
+  /* A cover: an image that zooms a touch inside its frame on hover. */
+  .cover-zoom img {
+    transition: transform 400ms var(--ease-settle);
+  }
+  .group:hover .cover-zoom img,
+  .cover-zoom:hover img {
+    transform: scale(1.03);
   }
 
   /* ── Motion ──────────────────────────────────────────────────────────── */
