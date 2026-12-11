@@ -41,7 +41,7 @@ export async function removeTrackedRole(id: string) {
     where: { id, userId: user.id },
   });
 
-  // Dismiss matches that no longer fit the remaining roles
+  // Drop matches that no longer fit the remaining roles
   await pruneStaleMatches(user.id);
 
   revalidatePath("/dashboard");
@@ -64,9 +64,10 @@ async function pruneStaleMatches(userId: string) {
   const tcIds = trackedCompanies.map(tc => tc.id);
   if (tcIds.length === 0) return;
 
-  // Fetch all undismissed matches with their job data
+  // Only matches still sitting untouched in the inbox: one the user has
+  // marked Applied, Interviewing etc. is their record and stays put.
   const matches = await prisma.match.findMany({
-    where: { trackedCompanyId: { in: tcIds }, dismissed: false },
+    where: { trackedCompanyId: { in: tcIds }, dismissed: false, applicationStatus: "INTERESTED", applicationNote: null },
     include: { job: true },
   });
 
@@ -79,11 +80,13 @@ async function pruneStaleMatches(userId: string) {
     }
   }
 
+  // Deleted, not dismissed. A dismissed match is "not for me" and is never
+  // re-created, so dismissing here made a role change a one-way door: remove
+  // your roles and add them back (or tighten, then loosen, a filter) and every
+  // match in between was gone for good — Glean's NYC AE role among them. A
+  // deleted one comes back, silently, the next time the criteria fit again.
   if (toStaleIds.length > 0) {
-    await prisma.match.updateMany({
-      where: { id: { in: toStaleIds } },
-      data: { dismissed: true },
-    });
+    await prisma.match.deleteMany({ where: { id: { in: toStaleIds } } });
   }
 }
 
