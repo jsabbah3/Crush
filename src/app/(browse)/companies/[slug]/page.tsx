@@ -169,7 +169,7 @@ export default async function CompanyDetailPage({
   // Fetch user's matches for this company (only if they follow it)
   const userMatches = authUser && tracked
     ? await prisma.match.findMany({
-        where: { trackedCompanyId: tracked.id, dismissed: false },
+        where: { trackedCompanyId: tracked.id, dismissed: false, job: { status: "ACTIVE" } },
         include: { job: true },
         orderBy: { createdAt: "desc" },
       })

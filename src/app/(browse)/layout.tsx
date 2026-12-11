@@ -26,6 +26,7 @@ export default async function BrowseLayout({
             trackedCompanyId: { in: trackedIds.map((t) => t.id) },
             seenAt: null,
             dismissed: false,
+            job: { status: "ACTIVE" },
           },
           select: { id: true },
         }).then((r) => r.length)

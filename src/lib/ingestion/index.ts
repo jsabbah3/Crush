@@ -166,7 +166,9 @@ async function persistJobs(
   if (created.length === 0 && revisited.length === 0) return { newJobs: 0, newMatches: 0 };
 
   const tracked = await prisma.trackedCompany.findMany({
-    where: { companyId, emailAlerts: true },
+    // Every follower gets the match in their inbox; whether it's also
+    // emailed (emailAlerts, paused, alert mode) is notifications.ts's call.
+    where: { companyId },
     include: { user: { select: { defaultCriteria: true } } },
   });
   if (tracked.length === 0) return { newJobs: created.length, newMatches: 0 };
@@ -249,6 +251,8 @@ async function closeStaleJobs(companyId: string, fetchedIds: string[]): Promise<
   return staleIds.length;
 }
 
+const INGEST_CONCURRENCY = 6;
+
 async function runAtsIngestion(): Promise<IngestionResult> {
   const companies = await prisma.company.findMany({
     where: {
@@ -261,7 +265,17 @@ async function runAtsIngestion(): Promise<IngestionResult> {
   let newMatches = 0;
   const errors: string[] = [];
 
-  for (const company of companies) {
+  // Several boards at a time: ~1,900 boards one after another is ~7 minutes
+  // of fetching alone, past the cron's 300s limit, and every company after
+  // the cut-off would silently go unread.
+  let next = 0;
+  const worker = async () => {
+    while (next < companies.length) {
+      const company = companies[next++];
+      await ingestOne(company);
+    }
+  };
+  const ingestOne = async (company: (typeof companies)[number]) => {
     try {
       const jobs = await fetchAtsJobs(company.sourceType, company.sourceId!);
       if (jobs.length === 0) {
@@ -277,7 +291,8 @@ async function runAtsIngestion(): Promise<IngestionResult> {
     } catch (err) {
       errors.push(`[ATS] ${company.name}: ${err instanceof Error ? err.message : String(err)}`);
     }
-  }
+  };
+  await Promise.all(Array.from({ length: INGEST_CONCURRENCY }, worker));
 
   return { companiesProcessed: companies.length, newJobs, newMatches, errors };
 }

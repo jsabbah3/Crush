@@ -32,6 +32,7 @@ export default async function DashboardLayout({
           trackedCompanyId: { in: trackedIds.map((t) => t.id) },
           seenAt: null,
           dismissed: false,
+          job: { status: "ACTIVE" },
         },
         select: { id: true },
       })

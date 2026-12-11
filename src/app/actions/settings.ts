@@ -33,6 +33,15 @@ export async function setAlertsPaused(paused: boolean) {
     data: { alertsPaused: paused },
   });
 
+  // Resuming: what matched while paused is already in the inbox. Don't send it
+  // all at once as "just opened" — alerts pick up from now.
+  if (!paused) {
+    await prisma.match.updateMany({
+      where: { notified: false, trackedCompany: { userId } },
+      data: { notified: true },
+    });
+  }
+
   revalidatePath("/settings");
   return { success: true };
 }

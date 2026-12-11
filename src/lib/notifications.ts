@@ -38,7 +38,7 @@ type MatchRow = {
 
 // ─── Public API ──────────────────────────────────────────────────────────────
 
-// Called by /api/cron/notify every 15 minutes.
+// Called by /api/cron/notify (daily, after ingest; see vercel.json).
 // For each user with instant alerts, send all pending matches once the oldest
 // is >= 15 minutes old (natural batching window across concurrent ingestion runs).
 export async function dispatchInstantAlerts(): Promise<{ sent: number; errors: number }> {
@@ -151,6 +151,9 @@ async function fetchPending({
   return prisma.match.findMany({
     where: {
       notified: false,
+      // Never email a role the user already ✕'d or one that has since closed.
+      dismissed: false,
+      job: { status: "ACTIVE" },
       ...(since ? { createdAt: { gte: since } } : {}),
       trackedCompany: {
         emailAlerts: true,

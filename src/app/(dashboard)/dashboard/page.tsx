@@ -161,7 +161,9 @@ export default async function TodayPage({
 
   const [inbox, appliedCount, applied, lastSnapshot, connectionCount] = await Promise.all([
     prisma.match.findMany({
-      where: { trackedCompanyId: { in: trackedIds }, dismissed: false, applicationStatus: ApplicationStatus.INTERESTED },
+      // Open roles only: a closed posting's Apply link is dead. (Applied
+      // ones stay in the Applied list below whatever happens to the posting.)
+      where: { trackedCompanyId: { in: trackedIds }, dismissed: false, applicationStatus: ApplicationStatus.INTERESTED, job: { status: "ACTIVE" } },
       select: { id: true, createdAt: true, seenAt: true, applicationStatus: true, job: { select: jobSelect } },
       orderBy: { createdAt: "desc" },
       take: 400,

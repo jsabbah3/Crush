@@ -82,6 +82,7 @@ export async function sendWeeklySummary(): Promise<{
     where: {
       createdAt: { gte: since },
       dismissed: false,
+      job: { status: "ACTIVE" },
       trackedCompany: { userId: { in: users.map((u) => u.id) } },
     },
     select: {

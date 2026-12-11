@@ -29,7 +29,7 @@ export async function YourList({ userId }: { userId: string }) {
         company: {
           include: { _count: { select: { jobs: { where: { status: "ACTIVE" } } } } },
         },
-        _count: { select: { matches: { where: { dismissed: false } } } },
+        _count: { select: { matches: { where: { dismissed: false, job: { status: "ACTIVE" } } } } },
       },
       orderBy: { createdAt: "asc" },
     }),
