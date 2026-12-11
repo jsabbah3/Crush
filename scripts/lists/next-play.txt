@@ -1,0 +1,94 @@
+Amca|amca.com|Engineers and builds hardware for aerospace and defense, in service on most American fighter jets.
+Minerva|minerva.io|Consumer data graph that helps companies find and understand their customers.
+Hanover Park|hanoverpark.com|Modern fund administration and financial infrastructure for investment firms.
+Genesis Computing|genesiscomputing.com|AI agents that act as an enterprise's data team.
+Vouched|vouched.id|Identity verification for people and AI agents online.
+H Company|hcompany.ai|AI agents that operate software and complete work on a computer.
+Flow Engineering|flowengineering.com|AI software that shortens hardware engineering and development cycles.
+Town|town.com|An AI assistant for work, built to be collaborative.
+Miter|miter.com|Operating software for construction companies: payroll, HR, time tracking and job costing.
+Revin|revin.ai|AI agents that answer and book inbound leads for home services businesses.
+Forus|forus.com|An AI-powered network that gets medicine to patients faster.
+Adaptive|adaptive.build|AI that automates accounting and finance for construction businesses.
+Revel|revel.io|Software to test and control high-stakes hardware like reactors and rockets.
+Verra|verra.com|An AI knowledge platform that lets consulting firms reuse everything they've learned.
+Arca|arcawealth.ai|An AI-native wealth management firm.
+Decimal|decimal.app|AI for technical support, plus a new kind of support-engineering role.
+EliseAI|eliseai.com|AI that automates leasing and resident communications for property managers and healthcare.
+Ashby|ashbyhq.com|Recruiting and HR software.
+Viktor|viktor.com|A generalist AI employee that works inside a company's tools.
+Speakeasy|speakeasy.com|API and AI tooling: SDKs, MCP servers and a control plane for AI.
+Cara|getcara.ai|AI that turns insurance brokerage labor into software.
+Siro|siro.ai|An AI coach for in-person sales teams.
+Tabs|tabs.com|Billing and revenue infrastructure for usage-based and AI companies.
+Monk|monk.com|Accounts receivable automation that helps businesses get paid faster.|ashby:monk
+Avoca|avoca.ai|AI that answers calls and runs the front office for home services businesses.
+Kepler|kepler.ai|Verifiable AI research tools for investment firms.
+Amperos|amperos.com|An AI-native firm that handles medical billing and gets healthcare providers paid.
+Tolan|tolans.com|An AI companion app.
+Chariot|givechariot.com|Payments and fundraising infrastructure for nonprofits.
+Knit|goknit.com|AI-native market research, combining software and services.
+Manifest OS|manifestos.com|An AI-native immigration law firm that charges for outcomes, not hours.
+Mintlify|mintlify.com|Documentation platform for developer and AI-facing docs.
+Profound|tryprofound.com|Tools for brands to see and shape how they appear in AI search answers.
+Omnea|omnea.co|AI procurement software for how companies buy things.
+Rampart Communications|rampartcommunications.com|Secure wireless communications technology.
+Listen Labs|listenlabs.ai|AI-run customer research interviews at scale.
+Eight Sleep|eightsleep.com|Sleep and health technology, starting with the Pod smart mattress cover.
+Momentic|momentic.ai|AI testing platform that writes and runs end-to-end tests.
+Serval|serval.com|AI platform for employee support, starting with IT help desks.
+Bretton AI|bretton.com|AI agents that automate financial crime investigations for banks and fintechs.
+Valon|valon.ai|AI-native operating system for regulated finance, starting with mortgage servicing.
+Granola|granola.ai|AI notepad for meetings.
+Vori|vori.com|Operating system for independent grocery stores.
+CX2|cx2.com|Electronic warfare and spectrum technology for defense.
+Higgsfield AI|higgsfield.ai|AI video generation for creators and marketers.
+Northslope|northslopetech.com|Mission-specific AI applications built on Palantir's platform.
+Hearth|gethearth.com|Software for home improvement contractors: financing, payments and an AI revenue engine.
+Spellbook|spellbook.legal|AI contract drafting and review for lawyers.
+Basis AI|getbasis.ai|AI agents for accounting firms.|ashby:basis-ai
+Chalk|chalk.ai|Data platform for real-time ML and AI inference.
+Valence|valence.co|AI coaching platform for managers and HR teams.
+The Artificial Intelligence Underwriting Company|aiuc.com|Security standards, audits and insurance for AI agents (AIUC-1).
+Zingage|zingage.com|AI that automates scheduling and operations for home care agencies.
+Casca|cascading.ai|AI-powered lending platform for small business loans.
+Metaview|metaview.ai|AI note-taking and tooling for recruiting interviews.
+Conversion|conversion.ai|AI-native marketing automation for B2B teams.
+Credal|credal.ai|Secure AI platform and agents for enterprises.
+Pylon|usepylon.com|B2B customer support platform across Slack, Teams, email and chat.|ashby:pylon-labs
+WorkOS|workos.com|Developer APIs for enterprise features: SSO, directory sync and authentication.
+Toma|toma.com|AI agents that answer phones for car dealerships.
+Rilla|rilla.com|Speech analytics and coaching for in-person sales teams.
+Campfire|meetcampfire.com|AI-powered ERP and accounting software.
+Delphi|delphi.ai|Digital minds: AI versions of experts that people can talk to.
+Frec|frec.com|Direct indexing and tax-optimized investing.
+Vitalize Care|vitalize.care|Software for healthcare organizations to engage and retain their staff.
+Lovable|lovable.dev|AI app builder that turns prompts into working software.
+Fay|faynutrition.com|Nutrition care with registered dietitians, covered by insurance.
+Meanwhile|meanwhile.bm|A life insurer built on bitcoin.
+Warp Payroll|joinwarp.com|Payroll, HR and compliance for startups.|ashby:warp
+Browserbase|browserbase.com|Headless browser infrastructure for AI agents.
+Clay|clay.com|Data enrichment and go-to-market automation.
+Sully.ai|sully.ai|AI assistants that handle doctors' administrative work.
+Thatch|thatch.ai|Health benefits platform built on ICHRA for startups and small businesses.
+Anterior|anterior.com|AI for health plans, automating prior authorization review.
+Two Dots|twodots.net|AI tenant screening and income verification for property managers.
+Graphite|graphite.dev|Code review and stacked pull requests for engineering teams.
+Numeric|numeric.io|AI-powered close and reporting software for accounting teams.
+AngelList|angellist.com|Infrastructure for venture funds and startups.
+Superpower|superpower.com|Preventive health membership with lab testing and a care team.
+Runway Financial|-|Financial planning and modeling software for businesses.|ashby:runway
+BRM|brm.ai|Software for buying software and managing vendors.
+Meter|meter.com|Fully managed enterprise networking as a service.
+Modal|modal.com|Serverless GPU cloud for AI and data workloads.
+Etched|etched.com|A chip built specifically for transformer inference.
+Loop|loop.com|AI-powered payments and audit for logistics: freight invoices, data and spend.|none
+SmarterDx|smarterdx.com|AI for clinical documentation and hospital revenue integrity.
+Pinecone|pinecone.io|Vector database for AI applications.
+The Browser Company|thebrowser.company|Makers of the Arc and Dia web browsers.
+Warp|warp.dev|AI-powered terminal and agentic development environment.|none
+Traba|traba.work|A labor marketplace for light industrial and logistics work.
+Pavilion|withpavilion.com|Procurement marketplace for government buyers.
+Hebbia|hebbia.ai|AI for financial and legal research across large document sets.
+Hadrian|hadrian.co|Automated precision manufacturing factories for aerospace and defense.
+Opaque|opaque.co|Confidential computing for running AI and analytics on sensitive data.

@@ -2,13 +2,20 @@
  * Turn an outside company list into a Crush collection.
  *
  * Reads scripts/lists/<slug>.txt (one company per line: name|domain|what they
- * do, in the list's own order), then for each company:
+ * do[|board], in the list's own order), then for each company:
  *   - finds our record by website, or by name when the domains agree
  *     (factory.ai / factory.com) — never a namesake on another domain;
  *   - creates it if we don't have it;
  *   - if it has no board (or a board with nothing open), looks for one —
  *     the company's careers page first — and pulls its roles;
  * and finally sets the collection to exactly the list, in order.
+ *
+ * Overrides, for when name and domain can't settle it (namesakes, a domain
+ * that changed hands):
+ *   - domain "-": no website; matched by exact name among records without one;
+ *   - board "ashby:slug" etc.: use this board, taking it off any other record
+ *     that holds it (its open roles close — they were never that company's);
+ *   - board "none": this company has no board we can read; drop the one it has.
  *
  *   npx tsx --env-file=.env.local scripts/import-list.ts breakout-list
  *   ... --companies-only   # import companies and boards, leave the collection alone
@@ -68,6 +75,11 @@ const LISTS: Record<string, ListMeta> = {
     order: "roles",
     tag: "a16z",
   },
+  "next-play": {
+    name: "Next Play",
+    description: `Startups profiled by the Next Play and Why You Should Join newsletters — deep dives on what it's like to work there. ${FOLLOW}`,
+    order: "roles",
+  },
   "kleiner-perkins": {
     name: "Kleiner Perkins portfolio",
     description: `Kleiner Perkins' current portfolio companies — hiring ones first. ${FOLLOW}`,
@@ -109,7 +121,10 @@ const select = {
   _count: { select: { jobs: { where: { status: "ACTIVE" as const } } } },
 };
 
-async function resolve(name: string, domain: string) {
+async function resolve(name: string, domain: string | null) {
+  if (!domain) {
+    return prisma.company.findFirst({ where: { name: { equals: name, mode: "insensitive" }, website: null }, select });
+  }
   const byHost = (await prisma.company.findMany({ where: { website: { contains: domain, mode: "insensitive" } }, select }))
     .filter((c) => host(c.website) === domain);
   const byName = byHost.length
@@ -122,6 +137,36 @@ async function resolve(name: string, domain: string) {
 
 const COLLECTION_ONLY = process.argv.includes("--collection-only");
 
+/** Drop a company's board and close the roles that came from it. */
+async function dropBoard(id: string) {
+  await prisma.$transaction([
+    prisma.company.update({ where: { id }, data: { sourceType: "manual", sourceId: null, atsCheckedAt: new Date() } }),
+    prisma.job.updateMany({ where: { companyId: id, status: "ACTIVE" }, data: { status: "CLOSED" } }),
+  ]);
+}
+
+async function pinBoard(c: { id: string; name: string; sourceType: string; sourceId: string | null }, pin: string) {
+  const current = c.sourceType === "manual" ? null : `${c.sourceType}:${c.sourceId}`;
+  if (pin === "none") {
+    if (current) await dropBoard(c.id);
+    else await prisma.company.update({ where: { id: c.id }, data: { atsCheckedAt: new Date() } });
+    return;
+  }
+  if (pin === current) return;
+  const [type, ...rest] = pin.split(":");
+  const slug = rest.join(":");
+  const holders = await prisma.company.findMany({
+    where: { sourceType: type as never, sourceId: { equals: slug, mode: "insensitive" }, id: { not: c.id } },
+    select: { id: true, name: true },
+  });
+  for (const h of holders) {
+    console.log(`  ${pin} moved off ${h.name}`);
+    await dropBoard(h.id);
+  }
+  await prisma.company.update({ where: { id: c.id }, data: { sourceType: type as never, sourceId: slug, atsCheckedAt: new Date() } });
+  await ingestCompanyById(c.id).catch((err) => console.error("ingest failed", c.name, err));
+}
+
 async function main() {
   const slug = process.argv[2];
   const meta = LISTS[slug];
@@ -129,12 +174,15 @@ async function main() {
   const rows = readFileSync(`scripts/lists/${slug}.txt`, "utf8").trim().split("\n").map((l) => l.split("|"));
 
   const ids: string[] = new Array(rows.length);
-  const stats = { matched: 0, created: 0, boardsFound: 0, noBoard: [] as string[] };
-  const queue = rows.map((r, i) => ({ i, name: r[0].trim(), domain: r[1].trim().toLowerCase(), what: r[2]?.trim() || null }));
+  const stats = { matched: 0, created: 0, boardsFound: 0, noBoard: [] as string[], pinned: [] as string[], taken: [] as string[] };
+  const queue = rows.map((r, i) => {
+    const domain = r[1].trim().toLowerCase();
+    return { i, name: r[0].trim(), domain: domain === "-" ? null : domain, what: r[2]?.trim() || null, pin: r[3]?.trim() || null };
+  });
 
   async function work() {
     for (let e = queue.shift(); e; e = queue.shift()) {
-      const website = `https://${e.domain}`;
+      const website = e.domain ? `https://${e.domain}` : null;
       let c = await resolve(e.name, e.domain);
       if (c) {
         stats.matched++;
@@ -158,10 +206,19 @@ async function main() {
       }
       ids[e.i] = c.id;
 
-      if (!COLLECTION_ONLY && (c.sourceType === "manual" || c._count.jobs === 0)) {
+      if (!COLLECTION_ONLY && e.pin) {
+        await pinBoard(c, e.pin);
+        stats.pinned.push(`${e.name} → ${e.pin}`);
+      } else if (!COLLECTION_ONLY && (c.sourceType === "manual" || c._count.jobs === 0)) {
         const board = await findCompanyBoard(c.name, c.website ?? website).catch(() => null);
         const current = c.sourceType === "manual" ? null : `${c.sourceType}:${c.sourceId}`;
-        if (board && `${board.type}:${board.slug}` !== current) {
+        const taken = board && (await prisma.company.findFirst({
+          where: { sourceType: board.type, sourceId: board.slug, id: { not: c.id } },
+          select: { name: true },
+        }));
+        if (taken) {
+          stats.taken.push(`${e.name} (${board!.type}:${board!.slug} is ${taken.name}'s)`);
+        } else if (board && `${board.type}:${board.slug}` !== current) {
           await prisma.company.update({ where: { id: c.id }, data: { sourceType: board.type, sourceId: board.slug, atsCheckedAt: new Date() } });
           await ingestCompanyById(c.id).catch((err) => console.error("ingest failed", c!.name, err));
           stats.boardsFound++;
@@ -190,6 +247,8 @@ async function main() {
   console.log(`${meta.name}: ${ordered.length}/${rows.length} companies (${stats.matched} on file, ${stats.created} new), ${stats.boardsFound} boards connected`);
   console.log(`${hiring} hiring · ${roles} open roles → /collections/${slug}`);
   if (stats.noBoard.length) console.log(`no readable board: ${stats.noBoard.join(", ")}`);
+  if (stats.pinned.length) console.log(`pinned: ${stats.pinned.join(", ")}`);
+  if (stats.taken.length) console.log(`board already another company's, left alone: ${stats.taken.join(", ")}`);
   if (process.argv.includes("--companies-only")) return;
 
   const collection = await prisma.collection.upsert({
