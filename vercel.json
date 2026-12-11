@@ -5,6 +5,10 @@
       "schedule": "15 7 * * *"
     },
     {
+      "path": "/api/cron/boards",
+      "schedule": "45 7 * * *"
+    },
+    {
       "path": "/api/cron/ingest",
       "schedule": "0 8 * * *"
     },

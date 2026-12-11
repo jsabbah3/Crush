@@ -54,3 +54,57 @@ export async function findCompanyBoard(name: string, website?: string | null): P
   const jobs = await fetchAtsJobs(match.type, match.slug).catch(() => []);
   return mentionsCompany(name, website, jobs) ? match : null;
 }
+
+const RECHECK_MS = 7 * 86_400_000;
+
+/**
+ * Look for the board of a company we don't read yet, and connect it. Skips
+ * companies checked in the last week, and boards another company already
+ * has (that's a duplicate record, not a second board). Stamps atsCheckedAt
+ * either way. Returns true if a board was connected.
+ */
+export async function connectBoardIfMissing(companyId: string): Promise<boolean> {
+  const { prisma } = await import("@/lib/prisma");
+  const c = await prisma.company.findUnique({
+    where: { id: companyId },
+    select: { name: true, website: true, sourceType: true, sourceId: true, atsCheckedAt: true },
+  });
+  if (!c || c.sourceId || c.sourceType !== "manual") return false;
+  if (c.atsCheckedAt && Date.now() - c.atsCheckedAt.getTime() < RECHECK_MS) return false;
+
+  const match = await findCompanyBoard(c.name, c.website).catch(() => null);
+  const taken = match && (await prisma.company.findFirst({
+    where: { sourceType: match.type, sourceId: match.slug, id: { not: companyId } },
+    select: { id: true },
+  }));
+  await prisma.company.update({
+    where: { id: companyId },
+    data: match && !taken
+      ? { sourceType: match.type, sourceId: match.slug, atsCheckedAt: new Date() }
+      : { atsCheckedAt: new Date() },
+  });
+  return Boolean(match && !taken);
+}
+
+/**
+ * Daily: re-look for boards of companies people follow that we can't read
+ * yet — the "we re-check regularly" the company page promises. Most-followed
+ * first, a bounded batch per run.
+ */
+export async function recheckFollowedBoards(limit = 40): Promise<{ checked: number; connected: string[] }> {
+  const { prisma } = await import("@/lib/prisma");
+  const due = await prisma.company.findMany({
+    where: {
+      sourceType: "manual",
+      sourceId: null,
+      trackedBy: { some: {} },
+      OR: [{ atsCheckedAt: null }, { atsCheckedAt: { lt: new Date(Date.now() - RECHECK_MS) } }],
+    },
+    select: { id: true, name: true },
+    orderBy: [{ trackedBy: { _count: "desc" } }, { atsCheckedAt: { sort: "asc", nulls: "first" } }],
+    take: limit,
+  });
+  const connected: string[] = [];
+  for (const c of due) if (await connectBoardIfMissing(c.id)) connected.push(c.name);
+  return { checked: due.length, connected };
+}

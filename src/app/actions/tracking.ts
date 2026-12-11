@@ -1,11 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
 import { trackServerEvent } from "@/lib/analytics-node";
 import { backfillMatches } from "@/lib/backfill-matches";
 import { ingestCompanyById } from "@/lib/ingestion";
+import { connectBoardIfMissing } from "@/lib/board-check";
 
 /**
  * Backfill matches for a user against already-ingested active jobs.
@@ -46,8 +48,11 @@ export async function followCompany(
   // user starts tracking it, so the ingest itself creates no matches for them
   // (backfillMatches below handles those, as backfill — no "just opened" email).
   // Best-effort: a slow/failed ATS fetch must not fail the follow. No-op for
-  // unsourced companies (ingestCompanyById returns early).
+  // unsourced companies (ingestCompanyById returns early) — so first, if we
+  // don't have their board yet, look for it now rather than leaving the
+  // follow pointed at an empty page until some later sweep.
   try {
+    await connectBoardIfMissing(companyId);
     await ingestCompanyById(companyId);
   } catch (err) {
     console.error("ingest-on-follow failed", companyId, err);
@@ -105,6 +110,13 @@ export async function trackCollection(companyIds: string[]) {
   }
 
   await backfillMatches(user.id, companyIds);
+
+  // A whole list is too many to search inline; find missing boards after the
+  // response. Their roles arrive with the next ingest, and the first ingest
+  // of a company doesn't alert, so nothing old shows up as "just opened".
+  after(async () => {
+    for (const id of companyIds) await connectBoardIfMissing(id).catch(() => false);
+  });
 
   revalidatePath("/dashboard");
 
