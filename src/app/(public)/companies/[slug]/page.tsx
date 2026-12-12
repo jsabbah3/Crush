@@ -1,11 +1,15 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
-import { ExternalLink, Users, Rss, BookOpen } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { ExternalLink, Rss, BookOpen } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { CompanyLogo } from "@/components/company-logo";
-import { FollowButton } from "@/components/follow-button";
-import { JobCard } from "@/components/job-card";
+import {
+  CompanyViewerProvider,
+  PrivateCompanyGate,
+  ViewerFollow,
+  ViewerMatches,
+  ViewerNetwork,
+} from "@/components/company-viewer";
 import { RoleList } from "@/components/role-list";
 import { MarkdownBody } from "@/components/markdown-body";
 import { JobPostingJsonLd } from "@/components/job-posting-jsonld";
@@ -21,6 +25,17 @@ const MAX_ROLES = 400;
 // JobPosting structured data is only emitted for the newest few.
 const JSONLD_ROLES = 20;
 const DAY = 86400000;
+
+// Served from cache and rebuilt at most hourly: crawlers walk thousands of
+// these, and a fresh render per visit is what used up the CPU budget.
+// Nothing here may read the request (cookies, session) — the visitor's own
+// view loads in the browser (CompanyViewerProvider).
+export const revalidate = 3600;
+
+/** None at build time; each page is built on its first visit, then cached. */
+export async function generateStaticParams() {
+  return [];
+}
 
 function daysAgo(n: number): Date {
   return new Date(Date.now() - n * DAY);
@@ -46,19 +61,9 @@ export async function generateMetadata({
   });
   if (!company) return {};
 
-  // Private companies (no ATS/tag/industry signal) don't get real metadata
-  // for anyone who isn't already tracking them — see isCompanyPublic().
-  if (!isCompanyPublic(company)) {
-    const supabase = await createClient();
-    const { data: { user: authUser } } = await supabase.auth.getUser();
-    const tracked = authUser
-      ? await prisma.trackedCompany.findFirst({
-          where: { userId: authUser.id, company: { slug } },
-          select: { id: true },
-        })
-      : null;
-    if (!tracked) return {};
-  }
+  // Private companies (no ATS/tag/industry signal) get no real metadata and
+  // stay out of the index — see isCompanyPublic().
+  if (!isCompanyPublic(company)) return { title: "Crush", robots: { index: false } };
 
   const hasGuide = company.insights.length > 0;
   const hasJobs = company.jobs.length > 0;
@@ -87,13 +92,9 @@ export default async function CompanyDetailPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const supabase = await createClient();
-  const { data: { user: authUser } } = await supabase.auth.getUser();
-
   const { slug } = await params;
 
-  const [company, tracked] = await Promise.all([
-    prisma.company.findUnique({
+  const company = await prisma.company.findUnique({
       where: { slug },
       include: {
         jobs: {
@@ -111,14 +112,7 @@ export default async function CompanyDetailPage({
         },
         _count: { select: { trackedBy: true } },
       },
-    }),
-    authUser
-      ? prisma.trackedCompany.findFirst({
-          where: { userId: authUser.id, company: { slug } },
-          select: { id: true },
-        })
-      : null,
-  ]);
+    });
 
   if (!company) {
     // A duplicate record merged into another keeps its old URL working.
@@ -132,7 +126,27 @@ export default async function CompanyDetailPage({
   // makes self-serve "Add Company" safe: a real company graduates to public
   // the moment ATS detection finds something; a zero-signal personal pick
   // (see the outdoor-brand incident) never becomes a stranger-visible page.
-  if (!isCompanyPublic(company) && !tracked) notFound();
+  // The cached page carries only the name; the gate shows the rest to
+  // someone who has it on their list.
+  if (!isCompanyPublic(company)) {
+    return (
+      <CompanyViewerProvider slug={slug}>
+        <PrivateCompanyGate name={company.name}>
+          <div className="mx-auto max-w-3xl space-y-4">
+            <div className="flex items-center gap-4">
+              <CompanyLogo name={company.name} website={company.website} size="lg" />
+              <h1 className="font-heading text-4xl font-bold tracking-[-0.04em]">{company.name}</h1>
+            </div>
+            <ViewerFollow company={{ id: company.id, name: company.name }} boardConnected={false} />
+            <p className="max-w-[60ch] text-sm leading-relaxed text-muted-foreground">
+              We haven&apos;t found {company.name}&apos;s job board yet. We keep re-checking; your alerts start the day
+              we connect it.
+            </p>
+          </div>
+        </PrivateCompanyGate>
+      </CompanyViewerProvider>
+    );
+  }
 
   // Freshness: "New on Crush" and the latest raise we've seen in the news.
   const raise = isJustRaised(company.recentlyFundedAt)
@@ -153,25 +167,6 @@ export default async function CompanyDetailPage({
         select: { name: true, slug: true, fundingStage: true },
         orderBy: { updatedAt: "desc" },
         take: 6,
-      })
-    : [];
-
-  // Fetch LinkedIn connections at this company
-  const networkConnections = authUser
-    ? await prisma.linkedInConnection.findMany({
-        where: { userId: authUser.id, companyId: company.id },
-        select: { firstName: true, lastName: true, title: true, linkedinUrl: true },
-        orderBy: { firstName: "asc" },
-        take: 10,
-      })
-    : [];
-
-  // Fetch user's matches for this company (only if they follow it)
-  const userMatches = authUser && tracked
-    ? await prisma.match.findMany({
-        where: { trackedCompanyId: tracked.id, dismissed: false, job: { status: "ACTIVE" } },
-        include: { job: true },
-        orderBy: { createdAt: "desc" },
       })
     : [];
 
@@ -211,6 +206,7 @@ export default async function CompanyDetailPage({
   }));
 
   return (
+    <CompanyViewerProvider slug={slug}>
     <div className="mx-auto max-w-6xl space-y-10">
       <JobPostingJsonLd
         jobs={company.jobs.slice(0, JSONLD_ROLES)}
@@ -236,7 +232,6 @@ export default async function CompanyDetailPage({
             <h1 className="font-heading text-4xl font-bold leading-[1] tracking-[-0.04em] sm:text-[3.4rem]">
               {company.name}
             </h1>
-            {tracked && <Tag tone="ink">On your list</Tag>}
             {isJustRaised(company.recentlyFundedAt) && (
               raise ? (
                 <a href={raise.sourceUrl} target="_blank" rel="noopener noreferrer" className="hover:opacity-80" title="Read the announcement">
@@ -255,29 +250,7 @@ export default async function CompanyDetailPage({
           {company.description && (
             <p className="max-w-[65ch] leading-relaxed text-muted-foreground">{company.description}</p>
           )}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
-            <FollowButton
-              company={{ id: company.id, name: company.name }}
-              tracked={tracked}
-              userId={authUser?.id ?? null}
-              size="default"
-            />
-            <p className="text-sm text-muted-foreground">
-              {tracked ? (
-                <>
-                  New roles are read against your{" "}
-                  <a href="/dashboard" className="font-medium text-foreground underline decoration-primary decoration-2 underline-offset-2 hover:text-primary">
-                    saved roles
-                  </a>
-                  .
-                </>
-              ) : board.connected ? (
-                <>One email, the day your role opens here. Nothing else.</>
-              ) : (
-                <>Add it to your list — we&apos;ll start writing once their board is connected.</>
-              )}
-            </p>
-          </div>
+          <ViewerFollow company={{ id: company.id, name: company.name }} boardConnected={board.connected} />
         </div>
       </header>
 
@@ -316,27 +289,7 @@ export default async function CompanyDetailPage({
           )}
 
           {/* Your matches */}
-          {userMatches.length > 0 && (
-            <section className="space-y-3">
-              <h2 className="flex items-baseline gap-2 font-heading text-2xl font-extrabold tracking-[-0.02em]">
-                Your matches
-                <span className="font-mono text-sm font-normal tabular-nums text-muted-foreground">
-                  {userMatches.length}
-                </span>
-              </h2>
-              <div className="space-y-3">
-                {userMatches.map((match) => (
-                  <JobCard
-                    key={match.id}
-                    job={{ ...match.job, company }}
-                    matchId={match.id}
-                    applicationStatus={match.applicationStatus as "INTERESTED"}
-                    hideCompany
-                  />
-                ))}
-              </div>
-            </section>
-          )}
+          <ViewerMatches company={{ name: company.name, slug: company.slug, website: company.website }} />
 
           {/* Open roles */}
           <section className="space-y-4">
@@ -352,9 +305,7 @@ export default async function CompanyDetailPage({
               <div className="border border-dashed border-foreground/25 px-6 py-10 text-center">
                 <p className="mx-auto max-w-sm leading-relaxed text-muted-foreground">
                   Nothing open right now. We read {company.name}&apos;s {board.board} board every morning.{" "}
-                  {tracked
-                    ? "The day something fits what you asked for, you'll get an email."
-                    : "Add them to your list and we'll email you the day your role goes up."}
+                  Add them to your list and we&apos;ll email you the day your role goes up.
                 </p>
               </div>
             ) : (
@@ -472,39 +423,7 @@ export default async function CompanyDetailPage({
           </div>
 
           {/* People you know */}
-          {networkConnections.length > 0 && (
-            <div id="network" className="scroll-mt-20 space-y-2.5">
-              <h2 className="label-caps flex items-center gap-1.5 text-graphite">
-                <Users className="size-3.5" />
-                {networkConnections.length === 1 ? "You know 1 person here" : `You know ${networkConnections.length} people here`}
-              </h2>
-              <div className="space-y-1.5">
-                {networkConnections.map((c, i) => {
-                  const inner = (
-                    <>
-                      <span className="truncate font-medium">{c.firstName} {c.lastName}</span>
-                      {c.title && <span className="truncate text-xs text-muted-foreground">{c.title}</span>}
-                    </>
-                  );
-                  return c.linkedinUrl ? (
-                    <a
-                      key={i}
-                      href={c.linkedinUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex flex-col border bg-card px-3 py-2 text-sm transition-colors hover:border-graphite focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-                    >
-                      {inner}
-                    </a>
-                  ) : (
-                    <div key={i} className="flex flex-col border bg-card px-3 py-2 text-sm">
-                      {inner}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+          <ViewerNetwork />
 
           {/* Related companies */}
           {relatedCompanies.length > 0 && (
@@ -531,5 +450,6 @@ export default async function CompanyDetailPage({
         </aside>
       </div>
     </div>
+    </CompanyViewerProvider>
   );
 }

@@ -69,6 +69,8 @@ export function FollowButton({
           description: "We'll email you the day a role that fits you opens there.",
         });
       }
+      // Cached pages load the viewer's state in the browser; tell them to reload it.
+      window.dispatchEvent(new Event("crush:tracking-changed"));
       router.refresh();
     });
   }
