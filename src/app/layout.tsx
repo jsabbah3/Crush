@@ -1,33 +1,22 @@
 import type { Metadata } from "next";
-import { Archivo, IBM_Plex_Mono, Newsreader } from "next/font/google";
+import { Archivo, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import { PostHogProvider } from "@/components/posthog-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 
-// Newsreader: a text face with a real display cut (opsz) — tight and
-// editorial at headline size, readable at 14px. The voice of the list.
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-});
-
-// Archivo carries the interface; its width axis gives the narrow caps of
-// kickers and tags (.label-caps, .kicker, .tag).
+// Archivo, stretched wide on its width axis, is the display voice:
+// headlines, the wordmark, big figures.
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
-  style: ["normal", "italic"],
   axes: ["wdth"],
 });
 
-// Figures: counts, dates, salaries.
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
+// Instrument Sans carries the interface and body copy.
+const instrument = Instrument_Sans({
+  variable: "--font-instrument",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
 });
 
 const SITE_JSON_LD = {
@@ -77,7 +66,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${archivo.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${archivo.variable} ${instrument.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">

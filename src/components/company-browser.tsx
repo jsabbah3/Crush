@@ -2,12 +2,10 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Search, Users, Heart, ChevronDown, Loader2 } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Search, ChevronDown, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { isJustRaised, isNewOnCrush } from "@/lib/freshness-dates";
-import { CompanyLogo } from "@/components/company-logo";
-import { FollowButton } from "@/components/follow-button";
+import { CompanyTile } from "@/components/company-tile";
 import type { Sort } from "@/app/(browse)/companies/page";
 
 type Company = {
@@ -18,6 +16,7 @@ type Company = {
   industry: string | null;
   headquarters: string | null;
   website: string | null;
+  coverUrl: string | null;
   size: string | null;
   fundingStage: string | null;
   recentlyFundedAt: Date | null;
@@ -38,19 +37,6 @@ const SORT_OPTIONS: { value: Sort; label: string }[] = [
 const VISIBLE_INDUSTRIES = 12;
 const INITIAL_VISIBLE = 24;
 const REVEAL_STEP = 24;
-
-function formatLastActive(date: Date | null | undefined): string | null {
-  if (!date) return null;
-  const now = Date.now();
-  const diff = now - new Date(date).getTime();
-  const days = Math.floor(diff / 86400000);
-  if (days === 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 7) return `${days}d ago`;
-  if (days < 30) return `${Math.floor(days / 7)}w ago`;
-  if (days < 365) return `${Math.floor(days / 30)}mo ago`;
-  return `${Math.floor(days / 365)}y ago`;
-}
 
 function formatFundingStage(stage: string | null): string | null {
   if (!stage) return null;
@@ -80,11 +66,11 @@ function FilterPill({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "cursor-pointer px-2.5 py-1 text-xs font-medium border transition-colors duration-150",
+        "cursor-pointer rounded-full px-3.5 py-1.5 text-[0.8125rem] font-medium transition-colors duration-150",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
         active
-          ? "border-foreground bg-foreground text-background"
-          : "border-foreground/20 bg-paper text-muted-foreground hover:border-foreground/45 hover:text-foreground",
+          ? "bg-foreground text-background"
+          : "bg-muted text-foreground/75 hover:bg-accent hover:text-foreground",
       )}
     >
       {children}
@@ -173,23 +159,23 @@ export function CompanyBrowser({
       <div className="space-y-4">
         {/* Search + sort row */}
         <div className="flex gap-2 flex-wrap items-center">
-          <div className="relative flex-1 min-w-48 max-w-sm">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
-            <Input
-              placeholder="Search companies…"
-              className="pl-8 pr-8"
+          <div className="relative flex h-11 min-w-56 flex-1 items-center gap-2.5 rounded-full bg-muted pl-4 pr-4">
+            <Search className="size-4 shrink-0 text-muted-foreground pointer-events-none" />
+            <input
+              placeholder="Search companies"
+              className="min-w-0 flex-1 bg-transparent text-[0.9375rem] outline-none placeholder:text-muted-foreground"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               aria-label="Search companies"
             />
             {isPending && (
-              <Loader2 className="absolute right-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground animate-spin" />
+              <Loader2 className="size-4 shrink-0 text-muted-foreground animate-spin" />
             )}
           </div>
           <div
             role="radiogroup"
             aria-label="Sort companies"
-            className="flex items-center border border-foreground/25 bg-paper p-0.5"
+            className="flex items-center rounded-full bg-muted p-1"
           >
             {SORT_OPTIONS.map((opt) => (
               <button
@@ -201,10 +187,10 @@ export function CompanyBrowser({
                   navigate(q, industry, vc, opt.value);
                 }}
                 className={cn(
-                  "cursor-pointer px-3 py-1.5 text-xs font-semibold transition-colors duration-150",
+                  "cursor-pointer rounded-full px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-150",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                   sort === opt.value
-                    ? "bg-foreground text-background"
+                    ? "bg-paper text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -217,7 +203,7 @@ export function CompanyBrowser({
         {/* VC filter pills */}
         {vcs.length > 0 && (
           <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:gap-3">
-            <p className="label-caps text-muted-foreground sm:w-16 shrink-0 sm:pt-2 leading-tight">
+            <p className="label-caps text-muted-foreground sm:w-20 shrink-0 sm:pt-2 leading-tight">
               Backed by
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -240,7 +226,7 @@ export function CompanyBrowser({
         {/* Industry pills — top 12 by company count, rest behind "More" */}
         {industries.length > 0 && (
           <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:gap-3">
-            <p className="label-caps text-muted-foreground sm:w-16 shrink-0 sm:pt-2 leading-tight">
+            <p className="label-caps text-muted-foreground sm:w-20 shrink-0 sm:pt-2 leading-tight">
               Industry
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -274,7 +260,7 @@ export function CompanyBrowser({
       </div>
 
       {companies.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-24 gap-3 text-center border border-dashed border-foreground/25">
+        <div className="sheet flex flex-col items-center justify-center py-24 gap-3 text-center">
           <Search className="size-5 text-muted-foreground/50" />
           <div className="space-y-1">
             <p className="font-heading text-lg font-bold text-foreground">Nobody by that name on file</p>
@@ -298,33 +284,30 @@ export function CompanyBrowser({
         <>
           <div
             className={cn(
-              "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 transition-opacity duration-150",
+              "grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 transition-opacity duration-150",
               isPending && "opacity-60",
             )}
           >
-            {visibleCompanies.map((company) => {
-              const tracked = trackedMap.get(company.id) ?? null;
-              const connections = connectionCounts[company.id] ?? 0;
-              return (
-                <CompanyCard
-                  key={company.id}
-                  company={company}
-                  tracked={tracked}
-                  userId={userId}
-                  connectionCount={connections}
-                />
-              );
-            })}
+            {visibleCompanies.map((company, i) => (
+              <CompanyCard
+                key={company.id}
+                company={company}
+                tracked={trackedMap.get(company.id) ?? null}
+                userId={userId}
+                connectionCount={connectionCounts[company.id] ?? 0}
+                eager={i < 4}
+              />
+            ))}
           </div>
           {hasMore && (
             <div className="flex flex-col items-center gap-2 pt-4">
               <button
                 onClick={() => setVisibleCount((c) => c + REVEAL_STEP)}
-                className="cursor-pointer border border-foreground/25 bg-paper px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-foreground/45 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                className="cursor-pointer rounded-full border border-input bg-paper px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
               >
                 Show more companies
               </button>
-              <p className="font-mono text-[11px] text-muted-foreground tabular-nums">
+              <p className="text-xs text-muted-foreground tabular-nums">
                 {visibleCompanies.length} of {companies.length}
               </p>
             </div>
@@ -340,88 +323,34 @@ function CompanyCard({
   tracked,
   userId,
   connectionCount = 0,
+  eager = false,
 }: {
   company: Company;
   tracked: { id: string } | null;
   userId: string | null;
   connectionCount?: number;
+  eager?: boolean;
 }) {
-  const lastActive = formatLastActive(company.jobs[0]?.postedAt);
   const fundingLabel = formatFundingStage(company.fundingStage);
-  const recentlyFunded = isJustRaised(company.recentlyFundedAt);
-  const isNew = isNewOnCrush(company.listedAt);
+  const badge = isJustRaised(company.recentlyFundedAt)
+    ? fundingLabel ? `Raised ${fundingLabel}` : "Just raised"
+    : isNewOnCrush(company.listedAt)
+      ? "New on Crush"
+      : null;
+  const meta = [
+    connectionCount > 0 ? `${connectionCount} connection${connectionCount === 1 ? "" : "s"}` : null,
+    company.industry,
+    !badge?.startsWith("Raised") ? fundingLabel : null,
+  ].filter(Boolean).join(" · ");
 
   return (
-    <div className="group relative flex flex-col gap-3 border border-border bg-card p-4 transition-[border-color,transform,box-shadow] duration-200 ease-[var(--ease-settle)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-foreground hover:shadow-[4px_4px_0_-1px_var(--foreground)]">
-      <div className="flex items-start gap-3">
-        <CompanyLogo
-          name={company.name}
-          website={company.website}
-          size="md"
-          className="shrink-0"
-        />
-        <div className="flex-1 min-w-0 space-y-0.5">
-          <div className="flex items-start gap-2 flex-wrap">
-            <a
-              href={`/companies/${company.slug}`}
-              className="font-heading text-[1.05rem] font-bold leading-snug tracking-[-0.01em] after:absolute after:inset-0 hover:text-primary"
-            >
-              {company.name}
-            </a>
-            {recentlyFunded && (
-              <span className="tag mt-0.5 shrink-0 text-[0.6rem] text-primary">
-                {fundingLabel ? `Raised ${fundingLabel}` : "Just raised"}
-              </span>
-            )}
-            {isNew && (
-              <span className="tag mt-0.5 shrink-0 text-[0.6rem] text-graphite">New on Crush</span>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-            {company.industry && <span>{company.industry}</span>}
-            {company.industry && fundingLabel && !recentlyFunded && <span aria-hidden>·</span>}
-            {fundingLabel && !recentlyFunded && <span>{fundingLabel}</span>}
-          </div>
-        </div>
-      </div>
-
-      {company.description && (
-        <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
-          {company.description}
-        </p>
-      )}
-
-      <div className="flex items-center justify-between mt-auto pt-1">
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          {company.activeJobs > 0 && (
-            <span className="flex items-center gap-1 font-medium text-foreground/80">
-              <span className="font-mono font-semibold tabular-nums text-foreground">{company.activeJobs.toLocaleString()}</span> open {company.activeJobs === 1 ? "role" : "roles"}
-              {lastActive && <span className="font-normal text-muted-foreground">· {lastActive}</span>}
-            </span>
-          )}
-          {company._count.trackedBy > 0 && (
-            <span className="flex items-center gap-1 font-mono tabular-nums" title="People with this company on their list">
-              <Heart className="size-3" />
-              {company._count.trackedBy.toLocaleString()}
-            </span>
-          )}
-          {connectionCount > 0 && (
-            <span className="flex items-center gap-1 font-medium text-graphite">
-              <Users className="size-3" />
-              {connectionCount} connection{connectionCount !== 1 ? "s" : ""}
-            </span>
-          )}
-        </div>
-        <span className="relative z-10">
-          <FollowButton
-            company={{ id: company.id, name: company.name }}
-            tracked={tracked}
-            userId={userId}
-            size="sm"
-            tone="quiet"
-          />
-        </span>
-      </div>
-    </div>
+    <CompanyTile
+      company={company}
+      openRoles={company.activeJobs}
+      meta={meta || null}
+      badge={badge}
+      follow={{ tracked, userId }}
+      eager={eager}
+    />
   );
 }

@@ -118,12 +118,12 @@ export function CompanyGroups({
         </button>
       </div>
 
-      <div className="border-t border-foreground">
+      <div className="sheet divide-y divide-border overflow-hidden">
         {companies.slice(0, shown).map((c) => {
           const isOpen = open.has(c.id);
           return (
-            <section key={c.id} className="border-b border-foreground/15">
-              <div className="flex items-center gap-3 py-3">
+            <section key={c.id}>
+              <div className="flex items-center gap-3 px-4 py-3">
                 <button
                   type="button"
                   onClick={() => toggle(c.id)}
@@ -134,10 +134,10 @@ export function CompanyGroups({
                     className={cn("size-4 shrink-0 text-muted-foreground transition-transform", !isOpen && "-rotate-90")}
                   />
                   <CompanyLogo name={c.company.name} website={c.company.website} size="sm" />
-                  <span className="truncate font-heading text-xl font-bold tracking-[-0.02em] group-hover:text-primary">
+                  <span className="truncate text-base font-semibold group-hover:underline">
                     {c.company.name}
                   </span>
-                  <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                  <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                     {c.roles.length} {c.roles.length === 1 ? "role" : "roles"}
                   </span>
                   {c.newCount > 0 && <Tag solid className="shrink-0 text-[0.6rem]">{c.newCount} new</Tag>}
@@ -155,7 +155,7 @@ export function CompanyGroups({
               </div>
 
               {isOpen && (
-                <div className="space-y-3 pb-4 pl-0 sm:pl-7">
+                <div className="space-y-3 px-4 pb-4 sm:pl-11">
                   {c.roles.map(({ lead, rest, isNew }) => (
                     <JobCard
                       key={lead.job.id}

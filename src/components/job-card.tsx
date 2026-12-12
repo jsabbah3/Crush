@@ -121,12 +121,9 @@ export function JobCard({
       <div>
         <div
           className={cn(
-            "group relative border border-border bg-card px-4 py-3.5",
-            // A match carries the signal colour down its left edge.
-            matchId && "border-l-[3px] border-l-primary",
+            "group relative rounded-lg border border-border bg-card px-4 py-3.5",
             "transition-[border-color,box-shadow,transform] duration-[var(--dur-fast)] ease-[var(--ease-settle)]",
-            "hover:border-foreground/50",
-            matchId && "hover:border-l-primary",
+            "hover:border-foreground/25",
             className,
           )}
         >
@@ -140,7 +137,7 @@ export function JobCard({
               {!hideCompany && (
                 <Link
                   href={`/companies/${job.company.slug}`}
-                  className="label-caps text-graphite hover:text-foreground transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                  className="text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                 >
                   {job.company.name}
                 </Link>
@@ -150,12 +147,12 @@ export function JobCard({
                   href={job.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1 block font-heading text-[1.1rem] font-bold leading-snug tracking-[-0.01em] text-foreground hover:text-primary transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                  className="mt-0.5 block text-[0.9375rem] font-semibold leading-snug text-foreground hover:underline transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                 >
                   {job.title}
                 </a>
               ) : (
-                <p className="mt-1 font-heading text-[1.1rem] font-bold leading-snug tracking-[-0.01em] text-foreground">
+                <p className="mt-0.5 text-[0.9375rem] font-semibold leading-snug text-foreground">
                   {job.title}
                 </p>
               )}
@@ -183,9 +180,7 @@ export function JobCard({
               )}
             </div>
             {isNew && (
-              <span className="tag tag-solid shrink-0 self-start text-primary">
-                <span>New</span>
-              </span>
+              <span className="tag shrink-0 self-start text-primary">New</span>
             )}
             {matchId && (
               <button
@@ -215,7 +210,7 @@ export function JobCard({
                   href={job.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex shrink-0 items-center gap-1 bg-foreground px-2.5 py-1.5 text-xs font-semibold text-background transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                  className="flex shrink-0 items-center gap-1 rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                 >
                   Apply <ExternalLink className="size-3" />
                 </a>

@@ -211,7 +211,7 @@ export default async function CompanyDetailPage({
   }));
 
   return (
-    <div className="space-y-10">
+    <div className="mx-auto max-w-6xl space-y-10">
       <JobPostingJsonLd
         jobs={company.jobs.slice(0, JSONLD_ROLES)}
         companyName={company.name}

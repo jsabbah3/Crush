@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Building2, Inbox, Settings, LogOut, BookOpen } from "lucide-react";
+import { Building2, Inbox, LayoutGrid, Settings, LogOut, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { signOut } from "@/app/actions/auth";
 import { ThemeToggleButton } from "@/components/theme-toggle";
-import { Rule, Wordmark } from "@/components/brand";
+import { Wordmark } from "@/components/brand";
 import { cn } from "@/lib/utils";
 
 type UserProps = {
@@ -24,8 +24,9 @@ type UserProps = {
 };
 
 const navLinks = [
-  { href: "/dashboard",    label: "Today",        icon: Inbox,         badge: true  },
+  { href: "/dashboard",    label: "Your roles",   icon: Inbox,         badge: true  },
   { href: "/companies",    label: "Companies",    icon: Building2,     badge: false },
+  { href: "/collections",  label: "Collections",  icon: LayoutGrid,    badge: false },
 ];
 
 // Mobile bottom nav adds Settings, which sits in the top bar on desktop.
@@ -47,18 +48,18 @@ export function DashboardNav({
   return (
     <>
       {/* ── Top nav (desktop) ── */}
-      <header className="sticky top-0 z-20 bg-background/92 backdrop-blur">
-        <div className="mx-auto max-w-6xl flex items-center justify-between px-4 sm:px-6 h-14">
-          <div className="flex items-center gap-4 sm:gap-6">
+      <header className="sticky top-0 z-30 border-b border-border bg-paper/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 sm:px-7">
+          <div className="flex h-16 items-stretch gap-6 sm:gap-9">
             <Link
               href="/dashboard"
               aria-label="Crush — dashboard"
-              className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+              className="flex items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
             >
               <Wordmark />
             </Link>
             {/* Desktop nav — hidden on mobile */}
-            <nav className="hidden sm:flex items-center gap-1">
+            <nav className="hidden sm:flex items-stretch gap-6">
               {navLinks.map(({ href, label, badge }) => {
                 const active = pathname === href || pathname.startsWith(href + "/");
                 return (
@@ -67,20 +68,17 @@ export function DashboardNav({
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative flex items-center gap-1.5 px-2.5 h-14 text-sm font-medium transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset",
+                      "flex items-center gap-1.5 text-[0.9375rem] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset",
                       active
-                        ? "text-foreground"
+                        ? "text-foreground shadow-[inset_0_-2px_0_var(--foreground)]"
                         : "text-muted-foreground hover:text-foreground"
                     )}
                   >
                     {label}
                     {badge && unreadMatches > 0 && (
-                      <span className="h-4 min-w-4 rounded-full bg-primary text-primary-foreground font-mono text-[10px] font-semibold leading-none flex items-center justify-center px-1 tabular-nums">
+                      <span className="h-[18px] min-w-[18px] rounded-full bg-primary text-primary-foreground text-[11px] font-bold leading-none flex items-center justify-center px-1 tabular-nums">
                         {unreadMatches > 99 ? "99+" : unreadMatches}
                       </span>
-                    )}
-                    {active && (
-                      <span className="absolute bottom-0 left-2.5 right-2.5 h-[3px] bg-primary" />
                     )}
                   </Link>
                 );
@@ -137,11 +135,10 @@ export function DashboardNav({
             </DropdownMenu>
           </div>
         </div>
-        <Rule />
       </header>
 
       {/* ── Bottom nav (mobile only) ── */}
-      <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-20 border-t border-foreground/15 bg-paper/95 backdrop-blur">
+      <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-20 border-t border-border bg-paper/95 backdrop-blur">
         <div className="flex items-center justify-around h-16 px-2">
           {bottomNavLinks.map(({ href, label, icon: Icon, badge }) => {
             const active = pathname === href || pathname.startsWith(href + "/");
@@ -158,7 +155,7 @@ export function DashboardNav({
                 <div className="relative">
                   <Icon className={cn("size-5", active && "stroke-[2.5]")} />
                   {badge && unreadMatches > 0 && (
-                    <span className="absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-full bg-primary text-primary-foreground font-mono text-[9px] font-semibold leading-none flex items-center justify-center px-0.5 tabular-nums">
+                    <span className="absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-full bg-primary text-primary-foreground text-[9px] font-bold leading-none flex items-center justify-center px-0.5 tabular-nums">
                       {unreadMatches > 99 ? "99+" : unreadMatches}
                     </span>
                   )}

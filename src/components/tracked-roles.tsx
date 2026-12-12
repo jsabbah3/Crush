@@ -265,7 +265,7 @@ export function TrackedRoles({
         </div>
 
         {livePreview && livePreview.scope !== "none" && (
-          <div className="border-l-[3px] border-foreground/30 py-1 pl-3 text-xs leading-relaxed text-muted-foreground" aria-live="polite">
+          <div className="rounded-lg bg-muted px-3 py-2 text-xs leading-relaxed text-muted-foreground" aria-live="polite">
             <p>
               <span className={livePreview.count > BROAD ? "font-semibold text-primary" : "font-semibold text-foreground"}>
                 {livePreview.count === 0 ? "No" : livePreview.count.toLocaleString()} {livePreview.count === 1 ? "role" : "roles"}

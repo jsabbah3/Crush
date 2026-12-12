@@ -26,7 +26,7 @@ function CompaniesHeader({ active, userId, listCount }: { active: "list" | "brow
         title="Companies"
         action={listCount > 0 ? <ShareWatchlistButton userId={userId} /> : undefined}
       />
-      <nav className="flex gap-6 border-b border-foreground/15" aria-label="Companies">
+      <nav className="flex gap-6 border-b border-border" aria-label="Companies">
         {[
           { href: "/companies", label: "Your list", key: "list" },
           { href: "/companies?view=browse", label: "Browse all", key: "browse" },
@@ -36,8 +36,8 @@ function CompaniesHeader({ active, userId, listCount }: { active: "list" | "brow
             href={t.href}
             aria-current={active === t.key ? "page" : undefined}
             className={cn(
-              "-mb-px border-b-[3px] pb-2 text-sm font-semibold",
-              active === t.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+              "-mb-px border-b-2 pb-2.5 text-[0.9375rem] font-medium",
+              active === t.key ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
             {t.label}
@@ -62,6 +62,7 @@ type BrowseCompany = {
   slug: string;
   description: string | null;
   website: string | null;
+  coverUrl: string | null;
   industry: string | null;
   headquarters: string | null;
   size: string | null;
@@ -79,6 +80,7 @@ type ActiveRow = {
   slug: string;
   description: string | null;
   website: string | null;
+  cover_url: string | null;
   industry: string | null;
   headquarters: string | null;
   size: string | null;
@@ -106,7 +108,7 @@ async function fetchByActive(q: string, industry: string, vc: string): Promise<B
 
   const rows = await prisma.$queryRaw<ActiveRow[]>`
     SELECT
-      c.id, c.name, c.slug, c.description, c.website, c.industry, c.headquarters,
+      c.id, c.name, c.slug, c.description, c.website, c.cover_url, c.industry, c.headquarters,
       c.size::text AS size,
       c.funding_stage::text AS funding_stage,
       c.recently_funded_at,
@@ -128,7 +130,7 @@ async function fetchByActive(q: string, industry: string, vc: string): Promise<B
 
   return rows.map((r) => ({
     id: r.id, name: r.name, slug: r.slug, description: r.description,
-    website: r.website, industry: r.industry, headquarters: r.headquarters,
+    website: r.website, coverUrl: r.cover_url, industry: r.industry, headquarters: r.headquarters,
     size: r.size, fundingStage: r.funding_stage,
     recentlyFundedAt: r.recently_funded_at ? new Date(r.recently_funded_at) : null,
     listedAt: r.listed_at ? new Date(r.listed_at) : null,
@@ -167,7 +169,7 @@ async function fetchByOrm(q: string, industry: string, vc: string, sort: Exclude
 
   return rows.map((r) => ({
     id: r.id, name: r.name, slug: r.slug, description: r.description,
-    website: r.website, industry: r.industry, headquarters: r.headquarters,
+    website: r.website, coverUrl: r.coverUrl, industry: r.industry, headquarters: r.headquarters,
     size: r.size, fundingStage: r.fundingStage,
     recentlyFundedAt: r.recentlyFundedAt,
     listedAt: r.listedAt,
@@ -235,14 +237,7 @@ export default async function CompaniesPage({
       ) : (
         /* Logged out — proper page header instead of an orphaned tab */
         <PageHeader
-          eyebrow="The files"
-          title="Who would you leave for?"
-          action={
-            <span className="label-caps hidden items-center gap-1.5 text-muted-foreground sm:flex">
-              <span className="size-1.5 rounded-full bg-moss" />
-              Boards read every morning
-            </span>
-          }
+          title={<>Who would you <span className="text-primary">leave for?</span></>}
         >
           Add the handful you mean it about. We write once, the day your exact role opens.
         </PageHeader>

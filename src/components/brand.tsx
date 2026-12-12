@@ -2,33 +2,35 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Crush's brand kit. The look is a weekly magazine's hot list: one ink, one
- * signal colour, numbered ranks and printed rules. Everything here is CSS and
- * type — no image assets — so it themes with the tokens.
+ * Crush's brand kit. The look is a gallery wall of companies: a light ground,
+ * white cards, near-black ink and one signal colour, cobalt. Everything here
+ * is CSS and type — no image assets — so it themes with the tokens.
  */
 
-/** The mark: a vermilion dot — the one signal Crush ever sends. */
+/** The mark: a cobalt dot — the one signal Crush ever sends. */
 export function Mark({ className }: { className?: string }) {
   return <span aria-hidden className={cn("inline-block size-2 shrink-0 rounded-full bg-primary", className)} />;
 }
 
-/** The nameplate: "Crush" set heavy, with the dot as its full stop. */
+/** The nameplate: "crush" in lower case, Archivo at its widest. */
 export function Wordmark({ className, size = "md" }: { className?: string; size?: "sm" | "md" | "lg" }) {
-  const text = { sm: "text-[1.3rem]", md: "text-[1.6rem]", lg: "text-5xl" }[size];
+  const text = { sm: "text-[1.15rem]", md: "text-[1.375rem]", lg: "text-5xl" }[size];
   return (
-    <span className={cn("inline-flex select-none items-baseline", text, className)}>
-      <span className="font-heading font-extrabold leading-none tracking-[-0.045em]">Crush</span>
-      <span aria-hidden className="ml-[0.06em] inline-block size-[0.2em] rounded-full bg-primary" />
+    <span
+      className={cn("inline-flex select-none items-baseline font-heading font-extrabold leading-none tracking-[-0.03em]", text, className)}
+      style={{ fontStretch: "125%" }}
+    >
+      crush
     </span>
   );
 }
 
-/** Masthead double rule — thick over thin. */
+/** A hairline across the page. */
 export function Rule({ className }: { className?: string }) {
   return <div aria-hidden className={cn("rule-double w-full", className)} />;
 }
 
-/** A printed tag: narrow caps in a hairline box. `solid` fills it. */
+/** A small tinted label. `solid` fills it. */
 export function Tag({
   children,
   tone = "red",
@@ -53,15 +55,12 @@ export function Tag({
   );
 }
 
-/** A list position, magazine style: 01, 02 … */
+/** A list position: 1, 2 … */
 export function Rank({ n, className }: { n: number; className?: string }) {
-  return <span className={cn("rank tabular-nums", className)}>{String(n).padStart(2, "0")}</span>;
+  return <span className={cn("rank tabular-nums", className)}>{n}</span>;
 }
 
-/**
- * Page title block used across the app: a heavy rule, a small caps kicker,
- * then the headline — the way a magazine opens a section.
- */
+/** Page title block used across the app: a quiet label, then the headline. */
 export function PageHeader({
   eyebrow,
   title,
@@ -76,11 +75,11 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("border-t-[3px] border-foreground pt-4", className)}>
+    <div className={cn(className)}>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 space-y-2">
-          {eyebrow && <p className="label-caps text-graphite">{eyebrow}</p>}
-          <h1 className="font-heading text-[2.25rem] font-bold leading-[1.02] tracking-[-0.03em] sm:text-[2.85rem]">
+          {eyebrow && <p className="label-caps text-muted-foreground">{eyebrow}</p>}
+          <h1 className="font-heading text-[2rem] font-bold leading-[1.05] tracking-[-0.035em] sm:text-[2.6rem]">
             {title}
           </h1>
           {children && <div className="max-w-[60ch] text-sm leading-relaxed text-muted-foreground">{children}</div>}
@@ -91,10 +90,7 @@ export function PageHeader({
   );
 }
 
-/**
- * An empty list: a blank numbered line where the first entry will go, so the
- * empty state reads as the start of a list rather than an error.
- */
+/** An empty list: a quiet card saying what will appear here, and how. */
 export function EmptyState({
   kicker,
   title,
@@ -110,14 +106,10 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cn("border-y border-foreground/80 px-1 py-10 sm:py-12", className)}>
-      <div className="flex items-baseline gap-4">
-        <Rank n={1} className="text-3xl text-muted-foreground/50" />
-        <span className="leader" />
-      </div>
-      <div className="mt-6 max-w-md space-y-2">
-        <p className="label-caps text-graphite">{kicker}</p>
-        <p className="font-heading text-2xl font-bold leading-tight tracking-[-0.02em]">{title}</p>
+    <div className={cn("sheet px-6 py-10 sm:px-10 sm:py-12", className)}>
+      <div className="max-w-md space-y-2">
+        <p className="label-caps text-muted-foreground">{kicker}</p>
+        <p className="font-heading text-2xl font-bold leading-tight tracking-[-0.03em]">{title}</p>
         {children && <p className="leading-relaxed text-muted-foreground">{children}</p>}
       </div>
       {action && <div className="mt-5 flex flex-wrap gap-2">{action}</div>}
