@@ -25,6 +25,12 @@ export async function proxy(request: NextRequest) {
     }
   }
 
+  // No Supabase cookie means no session to refresh — the case for crawlers
+  // and most first visits. Skip the auth client entirely.
+  if (!request.cookies.getAll().some((c) => c.name.startsWith("sb-"))) {
+    return NextResponse.next({ request });
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
