@@ -134,7 +134,7 @@ export function ViewerNetwork() {
   if (network.length === 0) return null;
   return (
     <div id="network" className="scroll-mt-20 space-y-2.5">
-      <h2 className="label-caps flex items-center gap-1.5 text-muted-foreground">
+      <h2 className="label-caps flex items-center gap-1.5 text-graphite">
         <Users className="size-3.5" />
         {network.length === 1 ? "You know 1 person here" : `You know ${network.length} people here`}
       </h2>
