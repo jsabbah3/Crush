@@ -7,10 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-instrument);
-  --font-mono: var(--font-instrument);
-  --font-heading: var(--font-archivo);
-  --color-primary-soft: var(--primary-soft);
+  --font-sans: var(--font-archivo);
+  --font-mono: var(--font-plex-mono);
+  --font-heading: var(--font-newsreader);
   --color-paper: var(--paper);
   --color-graphite: var(--graphite);
   --color-wash: var(--wash);
@@ -50,6 +49,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
   --color-primary-deep: var(--primary-deep);
+  --color-primary-soft: var(--primary-soft);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -66,19 +66,20 @@
   --animate-shimmer: shimmer 1.3s linear infinite;
 }
 
-/* ── Crush "Gallery" ──────────────────────────────────────────────────────
-   A portfolio wall of the companies worth leaving for: a light gallery
-   ground, white cards, near-black ink, and one colour — cobalt. Cobalt marks
-   a match, something new, and the one primary action on a screen. Everything
-   else is ink and grey.
+/* ── Crush "The Shortlist", warm edition ──────────────────────────────────
+   The Shortlist's magazine hot list — ranked numbers, hairline rules, serif
+   headlines — set on the palette Crush started with: clean white, warm ink,
+   one burnt-amber signal, and a warm near-black band.
 
-   Headlines are Archivo stretched wide; the interface is Instrument Sans.
+   Amber is the only colour. It marks a match, something new, and the one
+   primary action on a screen — never decoration. Everything else is ink.
+
    .paper-light re-declares the daylight inks on any element that must stay
    light whatever the theme (logo tiles: favicons are drawn for white).      */
 :root,
 .paper-light {
-  --background: oklch(0.979 0.001 106);
-  --foreground: oklch(0.21 0 0);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.22 0.012 65);        /* warm ink */
   --paper: oklch(1 0 0);
 
   --card: var(--paper);
@@ -86,51 +87,55 @@
   --popover: var(--paper);
   --popover-foreground: var(--foreground);
 
-  /* Cobalt — signal only. */
-  --primary: oklch(0.515 0.245 266);
-  --primary-deep: oklch(0.44 0.22 266);
+  /* Burnt amber — signal only. */
+  --primary: oklch(0.58 0.155 54);
+  --primary-deep: oklch(0.5 0.14 52);
   --primary-foreground: oklch(1 0 0);
-  /* The cobalt wash behind tonal buttons and "new" tags. */
-  --primary-soft: oklch(0.955 0.025 272);
+  --primary-soft: oklch(0.955 0.035 70);
 
-  --graphite: oklch(0.44 0.008 100);
-  --wash: oklch(0.955 0.003 106);
+  /* Graphite — the second ink: kickers at rest, "applied", your network. */
+  --graphite: oklch(0.45 0.01 70);
+  --wash: oklch(0.972 0.004 73);             /* warm off-white bands */
 
-  --secondary: oklch(0.955 0.003 106);
+  --secondary: oklch(0.965 0.004 73);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.955 0.003 106);
-  --muted-foreground: oklch(0.5 0.009 100);
-  --accent: oklch(0.945 0.003 106);
+  --muted: oklch(0.965 0.004 73);
+  --muted-foreground: oklch(0.52 0.007 73);
+  --accent: oklch(0.945 0.004 73);
   --accent-foreground: var(--foreground);
 
   --destructive: oklch(0.52 0.2 25);
 
-  --border: oklch(0.92 0.002 106);
-  --input: oklch(0.89 0.004 106);
-  --ring: var(--primary);
+  --border: oklch(0.905 0.005 73);
+  --input: oklch(0.88 0.006 73);
+  --ring: var(--foreground);
 
   --chart-1: var(--foreground);
   --chart-2: var(--graphite);
   --chart-3: var(--primary);
-  --chart-4: oklch(0.72 0.006 100);
-  --chart-5: oklch(0.88 0.004 100);
+  --chart-4: oklch(0.7 0.008 70);
+  --chart-5: oklch(0.88 0.006 73);
 
-  /* "3 new": cobalt on its wash. */
-  --note: var(--primary-soft);
-  --note-foreground: var(--primary);
+  /* A highlighter swipe: "3 new". */
+  --note: oklch(0.95 0.045 70);
+  --note-foreground: oklch(0.5 0.14 54);
 
-  /* Neutral tag inks. Status is never red against green. */
-  --kraft: oklch(0.72 0.006 100);
-  --kraft-soft: var(--wash);
-  --moss: var(--foreground);
-  --moss-soft: var(--wash);
-  --clay: var(--graphite);
-  --clay-soft: var(--wash);
+  /* Tan — tags, the manila of a file folder. */
+  --kraft: oklch(0.74 0.06 72);
+  --kraft-soft: oklch(0.94 0.025 80);
 
-  --ink-band: oklch(0.19 0 0);
-  --ink-band-foreground: oklch(0.97 0.002 106);
+  /* Status inks — deliberately not green: ink for "good", clay for "no". */
+  --moss: oklch(0.3 0.012 65);
+  --moss-soft: oklch(0.95 0.005 73);
+  --clay: oklch(0.5 0.06 55);
+  --clay-soft: oklch(0.945 0.02 70);
 
-  --radius: 0.5rem;
+  /* Full-bleed warm black band */
+  --ink-band: oklch(0.235 0.01 55);
+  --ink-band-foreground: oklch(0.96 0.006 80);
+
+  /* Newsprint is cut square. */
+  --radius: 0.125rem;
 
   --dur-fast: 140ms;
   --dur-med: 240ms;
@@ -145,37 +150,46 @@
   --sidebar-ring: var(--ring);
 }
 
-/* After hours: the same wall with the lights down. */
+/* Night: warm black, never blue; amber brightens and takes dark text. */
 .dark {
-  --background: oklch(0.17 0 0);
-  --foreground: oklch(0.945 0.003 106);
-  --paper: oklch(0.215 0 0);
+  --background: oklch(0.205 0.008 73);
+  --foreground: oklch(0.93 0.006 80);
+  --paper: oklch(0.235 0.008 73);
 
-  --primary: oklch(0.66 0.18 268);
-  --primary-deep: oklch(0.58 0.2 267);
-  --primary-foreground: oklch(0.15 0 0);
-  --primary-soft: oklch(0.28 0.06 268);
+  --primary: oklch(0.75 0.135 65);
+  --primary-deep: oklch(0.68 0.14 60);
+  --primary-foreground: oklch(0.205 0.008 73);
+  --primary-soft: oklch(0.3 0.05 60);
 
-  --graphite: oklch(0.78 0.005 100);
-  --wash: oklch(0.25 0 0);
+  --graphite: oklch(0.78 0.008 80);
+  --wash: oklch(0.24 0.008 73);
 
-  --secondary: oklch(0.25 0 0);
-  --muted: oklch(0.25 0 0);
-  --muted-foreground: oklch(0.72 0.005 100);
-  --accent: oklch(0.27 0 0);
+  --secondary: oklch(0.27 0.008 73);
+  --muted: oklch(0.26 0.008 73);
+  --muted-foreground: oklch(0.68 0.01 75);
+  --accent: oklch(0.28 0.008 73);
 
   --destructive: oklch(0.68 0.19 28);
 
-  --border: oklch(0.3 0 0);
-  --input: oklch(0.34 0 0);
+  --border: oklch(0.3 0.008 73);
+  --input: oklch(0.34 0.008 73);
 
-  --chart-4: oklch(0.5 0.004 100);
-  --chart-5: oklch(0.34 0 0);
+  --chart-4: oklch(0.5 0.008 70);
+  --chart-5: oklch(0.34 0.008 73);
 
-  --kraft: oklch(0.6 0.005 100);
+  --note: oklch(0.32 0.06 60);
+  --note-foreground: oklch(0.84 0.11 65);
 
-  --ink-band: oklch(0.12 0 0);
-  --ink-band-foreground: oklch(0.945 0.003 106);
+  --kraft: oklch(0.66 0.055 72);
+  --kraft-soft: oklch(0.3 0.03 75);
+
+  --moss: oklch(0.88 0.008 85);
+  --moss-soft: oklch(0.27 0.008 73);
+  --clay: oklch(0.74 0.06 60);
+  --clay-soft: oklch(0.3 0.03 65);
+
+  --ink-band: oklch(0.15 0.006 60);
+  --ink-band-foreground: oklch(0.93 0.006 80);
 }
 
 @layer base {
@@ -198,81 +212,87 @@
   h1, h2, h3 {
     text-wrap: balance;
   }
-  /* The display voice: Archivo stretched wide. */
-  .font-heading {
-    font-stretch: 115%;
-  }
-  .font-mono {
-    font-variant-numeric: tabular-nums;
-  }
 }
 
 @layer utilities {
+  /* Cover image eases in on hover of its link. */
+  .cover-zoom img { transition: transform var(--dur-med) var(--ease-settle); }
+  .cover-zoom:hover img { transform: scale(1.03); }
   /* ── Type voices ─────────────────────────────────────────────────────── */
 
-  /* Small label: a quiet line over a heading or beside a figure. */
+  /* Small caps label: Archivo squeezed to its narrow width. */
   .label-caps {
-    font-family: var(--font-sans);
-    font-weight: 600;
-    font-size: 0.8125rem;
-    line-height: 1.2;
-    letter-spacing: 0;
+    font-family: var(--font-archivo);
+    font-stretch: 72%;
+    font-weight: 650;
+    font-size: 0.6875rem;
+    line-height: 1;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
   }
-  /* Kicker: the cobalt line over a headline. */
+  /* Kicker: the small red caps over a magazine headline. */
   .kicker {
-    font-family: var(--font-sans);
-    font-weight: 600;
-    font-size: 0.875rem;
-    line-height: 1.2;
+    font-family: var(--font-archivo);
+    font-stretch: 72%;
+    font-weight: 700;
+    font-size: 0.6875rem;
+    line-height: 1;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
     color: var(--primary);
   }
 
-  /* Position numerals: 1, 2 … in the wide display face. */
+  /* Rank numerals: 01, 02 … in the display face. */
   .rank {
-    font-family: var(--font-archivo);
-    font-stretch: 115%;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
+    font-family: var(--font-newsreader);
+    font-style: italic;
+    font-weight: 500;
+    font-variant-numeric: lining-nums;
     line-height: 1;
   }
 
   /* ── Rules ───────────────────────────────────────────────────────────── */
+  /* The masthead double rule: thick over thin. */
   .rule-double {
-    height: 1px;
-    background: var(--border);
+    height: 6px;
+    border-top: 3px solid var(--foreground);
+    border-bottom: 1px solid var(--foreground);
   }
-  /* A boxed item: a white card. */
+  /* A boxed item: hairline sides, heavy head rule. */
   .frame {
     background: var(--paper);
-    border: 1px solid var(--border);
-    border-radius: calc(var(--radius) * 1.6);
+    border: 1px solid var(--foreground);
+    border-top-width: 4px;
   }
-  /* Spacer between a name and its number (no dots in this edition). */
+  /* Table-of-contents dot leaders between a name and its number. */
   .leader {
     flex: 1 1 auto;
     min-width: 1.5rem;
+    align-self: baseline;
+    border-bottom: 1.5px dotted color-mix(in oklab, var(--foreground) 35%, transparent);
+    transform: translateY(-0.28em);
   }
 
   /* ── Logo tile ───────────────────────────────────────────────────────── */
   .tile {
     background: #fff;
-    border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
-    border-radius: calc(var(--radius) * 0.8);
+    border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
   }
 
   /* ── Tag ──────────────────────────────────────────────────────────────── */
-  /* A small tinted label: text in its colour on a wash of the same. */
   .tag {
     display: inline-flex;
     align-items: center;
     gap: 0.35em;
-    padding: 0.3em 0.55em;
-    border-radius: 0.3rem;
-    background: color-mix(in oklab, currentColor 10%, transparent);
-    font-family: var(--font-sans);
-    font-weight: 600;
-    font-size: 0.75rem;
-    line-height: 1.1;
+    padding: 0.34em 0.5em 0.3em;
+    border: 1px solid currentColor;
+    font-family: var(--font-archivo);
+    font-stretch: 72%;
+    font-weight: 700;
+    font-size: 0.6875rem;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     white-space: nowrap;
   }
   .tag-solid {
@@ -286,16 +306,6 @@
   .sheet {
     background: var(--paper);
     border: 1px solid var(--border);
-    border-radius: calc(var(--radius) * 1.6);
-  }
-
-  /* A cover: an image that zooms a touch inside its frame on hover. */
-  .cover-zoom img {
-    transition: transform 400ms var(--ease-settle);
-  }
-  .group:hover .cover-zoom img,
-  .cover-zoom:hover img {
-    transform: scale(1.03);
   }
 
   /* ── Motion ──────────────────────────────────────────────────────────── */
