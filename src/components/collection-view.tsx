@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
@@ -54,10 +54,13 @@ export async function CollectionView({
   collection,
   fn,
   justSubscribed = false,
+  page = 1,
 }: {
   collection: Collection;
   fn: { slug: RoleFunction; label: string } | null;
   justSubscribed?: boolean;
+  /** 1-based page of the company grid. */
+  page?: number;
 }) {
   const supabase = await createClient();
   const { data: { user: authUser } } = await supabase.auth.getUser();
@@ -171,14 +174,21 @@ export async function CollectionView({
 
     </>
   );
+  // Big collections (VC portfolios run to hundreds) page the company grid.
+  const pages = Math.max(1, Math.ceil(companies.length / COMPANIES_PER_PAGE));
+  const current = Math.min(Math.max(1, Math.floor(page) || 1), pages);
+  const first = (current - 1) * COMPANIES_PER_PAGE;
+  const pageCompanies = companies.slice(first, first + COMPANIES_PER_PAGE);
+  const pageHref = (n: number) => `${fn ? `${base}/${fn.slug}` : base}${n > 1 ? `?page=${n}` : ""}#companies`;
+
   const companyGrid = (
     <>
-      <section aria-labelledby="companies" className="space-y-3">
-        <h2 id="companies" className="font-heading text-xl font-bold tracking-[-0.01em]">
+      <section id="companies" aria-labelledby="companies-heading" className="scroll-mt-20 space-y-3">
+        <h2 id="companies-heading" className="font-heading text-xl font-bold tracking-[-0.01em]">
           {fn ? `Companies hiring for ${fn.label.toLowerCase()}` : `The ${all.length} companies`}
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {companies.map((company) => {
+          {pageCompanies.map((company) => {
             const tc = trackedMap.get(company.id) ?? null;
             const n = roleCount(company);
             const titles = titlesByCompany.get(company.id) ?? [];
@@ -240,6 +250,9 @@ export async function CollectionView({
             );
           })}
         </div>
+        {pages > 1 && (
+          <Pager current={current} pages={pages} href={pageHref} from={first + 1} to={first + pageCompanies.length} total={companies.length} />
+        )}
       </section>
     </>
   );
@@ -296,5 +309,86 @@ export async function CollectionView({
         <>{companyGrid}{rolePills}{subscribe}</>
       )}
     </div>
+  );
+}
+
+const COMPANIES_PER_PAGE = 30;
+
+/** Pages to show: first, last, and the current one with a neighbour each side. */
+function pageList(current: number, pages: number): (number | "…")[] {
+  const keep = new Set([1, pages, current - 1, current, current + 1].filter((n) => n >= 1 && n <= pages));
+  const out: (number | "…")[] = [];
+  let prev = 0;
+  for (const n of [...keep].sort((a, b) => a - b)) {
+    if (n - prev > 1) out.push("…");
+    out.push(n);
+    prev = n;
+  }
+  return out;
+}
+
+function Pager({
+  current,
+  pages,
+  href,
+  from,
+  to,
+  total,
+}: {
+  current: number;
+  pages: number;
+  href: (n: number) => string;
+  from: number;
+  to: number;
+  total: number;
+}) {
+  const cell =
+    "inline-flex h-8 min-w-8 items-center justify-center border px-2.5 font-mono text-xs tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60";
+  const idle = "border-foreground/20 text-foreground/80 hover:border-foreground/50 hover:text-foreground";
+  return (
+    <nav aria-label="Pages of companies" className="flex flex-col items-center gap-3 pt-4 sm:flex-row sm:justify-between">
+      <p className="font-mono text-xs tabular-nums text-muted-foreground">
+        {from}–{to} of {total}
+      </p>
+      <ul className="flex items-center gap-1.5">
+        <li>
+          {current > 1 ? (
+            <Link href={href(current - 1)} rel="prev" className={cn(cell, idle)} aria-label="Previous page">
+              <ArrowLeft className="size-3.5" />
+            </Link>
+          ) : (
+            <span className={cn(cell, "border-foreground/10 text-muted-foreground/40")} aria-hidden="true">
+              <ArrowLeft className="size-3.5" />
+            </span>
+          )}
+        </li>
+        {pageList(current, pages).map((n, i) =>
+          n === "…" ? (
+            <li key={`gap-${i}`} className="px-1 font-mono text-xs text-muted-foreground">…</li>
+          ) : (
+            <li key={n}>
+              <Link
+                href={href(n)}
+                aria-current={n === current ? "page" : undefined}
+                className={cn(cell, n === current ? "border-foreground bg-foreground text-background" : idle)}
+              >
+                {n}
+              </Link>
+            </li>
+          ),
+        )}
+        <li>
+          {current < pages ? (
+            <Link href={href(current + 1)} rel="next" className={cn(cell, idle)} aria-label="Next page">
+              <ArrowRight className="size-3.5" />
+            </Link>
+          ) : (
+            <span className={cn(cell, "border-foreground/10 text-muted-foreground/40")} aria-hidden="true">
+              <ArrowRight className="size-3.5" />
+            </span>
+          )}
+        </li>
+      </ul>
+    </nav>
   );
 }

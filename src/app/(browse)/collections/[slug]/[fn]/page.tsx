@@ -32,12 +32,12 @@ export default async function CollectionFunctionPage({
   searchParams,
 }: {
   params: Params;
-  searchParams: Promise<{ subscribed?: string }>;
+  searchParams: Promise<{ subscribed?: string; page?: string }>;
 }) {
-  const [{ slug, fn: fnSlug }, { subscribed }] = await Promise.all([params, searchParams]);
+  const [{ slug, fn: fnSlug }, { subscribed, page }] = await Promise.all([params, searchParams]);
   const fn = roleFunctionBySlug(fnSlug);
   if (!fn) notFound();
   const collection = await loadCollection(slug);
   if (!collection) notFound();
-  return <CollectionView collection={collection} fn={fn} justSubscribed={subscribed === "1"} />;
+  return <CollectionView collection={collection} fn={fn} justSubscribed={subscribed === "1"} page={Number(page) || 1} />;
 }
