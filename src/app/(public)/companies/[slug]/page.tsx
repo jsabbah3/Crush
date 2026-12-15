@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { ExternalLink, Rss, BookOpen } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { CompanyLogo } from "@/components/company-logo";
+import { CollectionTile } from "@/components/collection-tile";
+import { getCollectionTiles } from "@/lib/collection-tiles";
 import {
   CompanyViewerProvider,
   PrivateCompanyGate,
@@ -13,7 +15,7 @@ import {
 import { RoleList } from "@/components/role-list";
 import { MarkdownBody } from "@/components/markdown-body";
 import { JobPostingJsonLd } from "@/components/job-posting-jsonld";
-import { isCompanyPublic, relevantCompanyWhere } from "@/lib/company-relevance";
+import { isCompanyPublic } from "@/lib/company-relevance";
 import { boardStatus } from "@/lib/board-status";
 import { HiringPulse } from "@/components/hiring-pulse";
 import { Tag } from "@/components/brand";
@@ -154,21 +156,16 @@ export default async function CompanyDetailPage({
     : undefined;
   const isNew = isNewOnCrush(company.listedAt);
 
-  // Same industry, public, hiring. (With no industry there's nothing to
-  // relate on — an undefined filter used to list arbitrary recent rows.)
-  const relatedCompanies = company.industry
-    ? await prisma.company.findMany({
-        where: {
-          AND: [
-            relevantCompanyWhere,
-            { industry: company.industry, slug: { not: slug }, jobs: { some: { status: "ACTIVE" } } },
-          ],
-        },
-        select: { name: true, slug: true, fundingStage: true },
-        orderBy: { updatedAt: "desc" },
-        take: 6,
-      })
-    : [];
+  // Collections this company is in; with none, the biggest few to browse.
+  const allCollections = await getCollectionTiles().catch(() => []);
+  const ownSlugs = new Set(
+    (await prisma.collectionCompany.findMany({ where: { companyId: company.id }, select: { collection: { select: { slug: true } } } }))
+      .map((r) => r.collection.slug),
+  );
+  const inCollections = allCollections.filter((c) => ownSlugs.has(c.slug));
+  const shownCollections = inCollections.length > 0
+    ? inCollections
+    : [...allCollections].sort((a, b) => b.openRoles - a.openRoles).slice(0, 3);
 
   // Hiring pulse: daily open-role counts. The first days after a board is
   // connected are a bulk-import spike rather than hiring, so the window never
@@ -425,24 +422,15 @@ export default async function CompanyDetailPage({
           {/* People you know */}
           <ViewerNetwork />
 
-          {/* Related companies */}
-          {relatedCompanies.length > 0 && (
+          {/* Collections */}
+          {shownCollections.length > 0 && (
             <div className="space-y-2.5">
               <h2 className="label-caps text-muted-foreground">
-                More in {company.industry}
+                {inCollections.length > 0 ? `In ${inCollections.length === 1 ? "this collection" : "these collections"}` : "Browse collections"}
               </h2>
-              <div className="flex flex-wrap gap-1.5">
-                {relatedCompanies.map((c) => (
-                  <a
-                    key={c.slug}
-                    href={`/companies/${c.slug}`}
-                    className="flex items-center gap-1.5 border bg-card px-2.5 py-1.5 text-xs transition-colors hover:border-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-                  >
-                    <span className="font-semibold">{c.name}</span>
-                    {c.fundingStage && (
-                      <span className="capitalize text-muted-foreground">{c.fundingStage.replace(/_/g, " ")}</span>
-                    )}
-                  </a>
+              <div className="grid gap-3">
+                {shownCollections.map((col) => (
+                  <CollectionTile key={col.slug} col={col} />
                 ))}
               </div>
             </div>

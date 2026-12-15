@@ -9,6 +9,8 @@ import { YourList } from "@/components/your-list";
 import { ShareWatchlistButton } from "@/components/share-watchlist-button";
 import { PageHeader } from "@/components/brand";
 import { NEW_DAYS, RAISED_DAYS } from "@/lib/freshness-dates";
+import { getCollectionTiles } from "@/lib/collection-tiles";
+import { CollectionGrid } from "@/components/collection-tile";
 
 export const metadata = {
   title: "Companies — Crush",
@@ -17,8 +19,36 @@ export const metadata = {
 
 export type Sort = "active" | "az" | "followed" | "new" | "raised";
 
-/** Signed-in header: one Companies page, two views — your list and everything. */
-function CompaniesHeader({ active, userId, listCount }: { active: "list" | "browse"; userId: string; listCount: number }) {
+type View = "list" | "collections" | "browse";
+
+/** Tabs under the header: your list (signed in), collections, every company. */
+function CompaniesTabs({ active, signedIn }: { active: View; signedIn: boolean }) {
+  const tabs = [
+    ...(signedIn ? [{ href: "/companies", label: "Your list", key: "list" as const }] : []),
+    { href: signedIn ? "/companies?view=collections" : "/companies", label: "Collections", key: "collections" as const },
+    { href: "/companies?view=browse", label: signedIn ? "Browse all" : "All companies", key: "browse" as const },
+  ];
+  return (
+    <nav className="flex gap-6 border-b border-foreground/15" aria-label="Companies">
+      {tabs.map((t) => (
+        <Link
+          key={t.key}
+          href={t.href}
+          aria-current={active === t.key ? "page" : undefined}
+          className={cn(
+            "-mb-px border-b-[3px] pb-2 text-sm font-semibold",
+            active === t.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {t.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** Signed-in header: one Companies page, three views. */
+function CompaniesHeader({ active, userId, listCount }: { active: View; userId: string; listCount: number }) {
   return (
     <div className="space-y-5">
       <PageHeader
@@ -26,27 +56,32 @@ function CompaniesHeader({ active, userId, listCount }: { active: "list" | "brow
         title="Companies"
         action={listCount > 0 ? <ShareWatchlistButton userId={userId} /> : undefined}
       />
-      <nav className="flex gap-6 border-b border-foreground/15" aria-label="Companies">
-        {[
-          { href: "/companies", label: "Your list", key: "list" },
-          { href: "/companies?view=browse", label: "Browse all", key: "browse" },
-        ].map((t) => (
-          <Link
-            key={t.key}
-            href={t.href}
-            aria-current={active === t.key ? "page" : undefined}
-            className={cn(
-              "-mb-px border-b-[3px] pb-2 text-sm font-semibold",
-              active === t.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {t.label}
-          </Link>
-        ))}
-      </nav>
+      <CompaniesTabs active={active} signedIn />
     </div>
   );
 }
+
+/** Logged-out header. */
+function PublicHeader({ active }: { active: View }) {
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        eyebrow="The files"
+        title="Who would you leave for?"
+        action={
+          <span className="label-caps hidden items-center gap-1.5 text-muted-foreground sm:flex">
+            <span className="size-1.5 rounded-full bg-moss" />
+            Boards read every morning
+          </span>
+        }
+      >
+        Add the handful you mean it about. We write once, the day your exact role opens.
+      </PageHeader>
+      <CompaniesTabs active={active} signedIn={false} />
+    </div>
+  );
+}
+
 const VALID_SORTS: Sort[] = ["active", "az", "followed", "new", "raised"];
 
 const FEATURED_VCS = [
@@ -188,10 +223,41 @@ export default async function CompaniesPage({
   const { q = "", industry = "", sort: rawSort = "", vc = "", view = "" } = await searchParams;
   const sort: Sort = VALID_SORTS.includes(rawSort as Sort) ? (rawSort as Sort) : "active";
 
-  // Logged-in users default to "following" view
-  const isBrowse = !authUser || view === "browse";
+  // Signed in: your list by default. Logged out: collections by default.
+  // Any search, filter or sort means someone is browsing companies.
+  const filtering = Boolean(q || industry || vc || rawSort);
+  const active: View =
+    view === "browse" || filtering ? "browse"
+    : view === "collections" || !authUser ? "collections"
+    : "list";
 
-  if (!isBrowse && authUser) {
+  if (active === "collections") {
+    const collections = await getCollectionTiles();
+    return (
+      <div className="space-y-8">
+        {authUser ? (
+          <CompaniesHeader
+            active="collections"
+            userId={authUser.id}
+            listCount={await prisma.trackedCompany.count({ where: { userId: authUser.id } })}
+          />
+        ) : (
+          <PublicHeader active="collections" />
+        )}
+        <p className="text-sm text-muted-foreground">
+          Start from someone else&apos;s list — follow a whole collection in a click, then cross off the ones you
+          wouldn&apos;t leave for. Or{" "}
+          <Link href="/companies?view=browse" className="font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:text-primary">
+            search every company
+          </Link>
+          .
+        </p>
+        <CollectionGrid cols={collections} />
+      </div>
+    );
+  }
+
+  if (active === "list" && authUser) {
     const listCount = await prisma.trackedCompany.count({ where: { userId: authUser.id } });
     return (
       <div className="space-y-8">
@@ -233,19 +299,7 @@ export default async function CompaniesPage({
       {authUser ? (
         <CompaniesHeader active="browse" userId={authUser.id} listCount={tracked.length} />
       ) : (
-        /* Logged out — proper page header instead of an orphaned tab */
-        <PageHeader
-          eyebrow="The files"
-          title="Who would you leave for?"
-          action={
-            <span className="label-caps hidden items-center gap-1.5 text-muted-foreground sm:flex">
-              <span className="size-1.5 rounded-full bg-moss" />
-              Boards read every morning
-            </span>
-          }
-        >
-          Add the handful you mean it about. We write once, the day your exact role opens.
-        </PageHeader>
+        <PublicHeader active="browse" />
       )}
 
       <CompanyBrowser
