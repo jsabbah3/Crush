@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Building2, Inbox, Settings, LogOut, BookOpen } from "lucide-react";
+import { Building2, Inbox, Settings, LogOut, BookOpen, Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -26,6 +26,7 @@ type UserProps = {
 const navLinks = [
   { href: "/dashboard",    label: "Today",        icon: Inbox,         badge: true  },
   { href: "/companies",    label: "Companies",    icon: Building2,     badge: false },
+  { href: "/collections",  label: "Collections",  icon: Layers,        badge: false },
 ];
 
 // Mobile bottom nav adds Settings, which sits in the top bar on desktop.

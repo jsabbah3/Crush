@@ -14,7 +14,8 @@ import { Rank, Rule, Tag, Wordmark } from "@/components/brand";
 import { signInWithGoogle } from "@/app/actions/auth";
 import { getFreshness } from "@/lib/freshness";
 import { agoShort } from "@/lib/outlook";
-import { listedCollections } from "@/lib/collections";
+import { getCollectionTiles } from "@/lib/collection-tiles";
+import { CollectionGrid } from "@/components/collection-tile";
 
 const STEPS = [
   {
@@ -97,26 +98,11 @@ const getLandingData = unstable_cache(
         take: 8,
         select: { id: true, name: true, slug: true, website: true, _count: activeJobs },
       }).catch(() => []),
-      prisma.collection.findMany({
-      where: listedCollections,
-        orderBy: { createdAt: "asc" },
-        take: 4,
-        select: {
-          name: true,
-          slug: true,
-          description: true,
-          _count: { select: { companies: true } },
-          companies: {
-            orderBy: { displayOrder: "asc" },
-            take: 5,
-            select: { company: { select: { name: true, website: true } } },
-          },
-        },
-      }).catch(() => []),
+      getCollectionTiles().catch(() => []),
     ]);
     return { companyCount, openRoleCount, popularRows, collections };
   },
-  ["landing-data-v1"],
+  ["landing-data-v2"],
   { revalidate: 3600 },
 );
 
@@ -256,6 +242,33 @@ export default async function HomePage({
         </section>
       )}
 
+      {/* ── Collections: bundles to start from ───────────────────────────── */}
+      {collections.length > 0 && (
+        <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-xl space-y-3">
+              <p className="kicker">Don&apos;t have a list yet?</p>
+              <h2 className="font-heading text-4xl font-bold leading-[1] tracking-[-0.04em] sm:text-5xl">
+                Borrow someone&apos;s <span className="font-medium italic">type.</span>
+              </h2>
+              <p className="leading-relaxed text-muted-foreground">
+                Hand-picked bundles of companies. Follow a whole one in a click, then cross off the ones you
+                wouldn&apos;t really leave for.
+              </p>
+            </div>
+            <Link
+              href="/collections"
+              className="group inline-flex items-center gap-1.5 text-sm font-semibold underline decoration-primary decoration-2 underline-offset-4 hover:text-primary"
+            >
+              {`All ${collections.length} collections`}
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+
+          <CollectionGrid cols={collections} className="mt-10" />
+        </section>
+      )}
+
       {/* ── How it works ─────────────────────────────────────────────────── */}
       <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
         <div className="max-w-2xl space-y-3">
@@ -347,64 +360,6 @@ export default async function HomePage({
           ))}
         </dl>
       </section>
-
-      {/* ── Collections: bundles to start from ───────────────────────────── */}
-      {collections.length > 0 && (
-        <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-xl space-y-3">
-              <p className="kicker">Don&apos;t have a list yet?</p>
-              <h2 className="font-heading text-4xl font-bold leading-[1] tracking-[-0.04em] sm:text-5xl">
-                Borrow someone&apos;s <span className="font-medium italic">type.</span>
-              </h2>
-              <p className="leading-relaxed text-muted-foreground">
-                Hand-picked bundles of companies. Follow a whole one in a click, then cross off the ones you
-                wouldn&apos;t really leave for.
-              </p>
-            </div>
-            <Link
-              href="/collections"
-              className="group inline-flex items-center gap-1.5 text-sm font-semibold underline decoration-primary decoration-2 underline-offset-4 hover:text-primary"
-            >
-              All collections
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-
-          <ul className="mt-10 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
-            {collections.map((col) => (
-              <li key={col.slug}>
-                <Link
-                  href={`/collections/${col.slug}`}
-                  className="group flex h-full flex-col gap-3 border-t border-foreground py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <div className="flex items-baseline justify-between gap-4">
-                    <h3 className="font-heading text-2xl font-bold leading-tight tracking-[-0.025em] group-hover:text-primary">
-                      {col.name}
-                    </h3>
-                    <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                      {col._count.companies} companies
-                    </span>
-                  </div>
-                  {col.description && (
-                    <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{col.description}</p>
-                  )}
-                  <div className="mt-auto flex items-center gap-1.5 pt-1">
-                    {col.companies.map(({ company }) => (
-                      <CompanyLogo key={company.name} name={company.name} website={company.website} size="sm" />
-                    ))}
-                    {col._count.companies > col.companies.length && (
-                      <span className="pl-1 font-mono text-xs text-muted-foreground">
-                        +{col._count.companies - col.companies.length}
-                      </span>
-                    )}
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       {/* ── Small print ──────────────────────────────────────────────────── */}
       <section className="border-t border-foreground bg-paper">
