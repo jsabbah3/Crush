@@ -1,0 +1,100 @@
+Anthropic|anthropic.com|Makes Claude, a family of AI models, and the tools to use them
+Granola|granola.ai|Notepad app that writes meeting notes and action items without a bot joining
+Wispr Flow|wisprflow.ai|Voice dictation app that turns speech into polished text in any app
+xAI|x.ai|Builds AI models, including Grok, aimed at advancing scientific discovery
+Higgsfield AI|higgsfield.ai|Platform that turns ideas and briefs into video, images and audio for creative work
+Supabase|supabase.com|Open-source Postgres platform with the backend tools for web and mobile apps
+ElevenLabs|elevenlabs.io|AI research company making voice agents, creative audio tools and a developer API
+Vercel|vercel.com|Platform for deploying and running web apps and agents
+Cloudflare|cloudflare.com|Global cloud platform providing network, security and performance services for websites and businesses
+TypeSafe AI|typesafe.ai|AI lab building automation infrastructure designed to make decisions inside software
+Railway|railway.com|Infrastructure platform for deploying apps, databases, functions and background jobs
+CapCut|capcut.com|Photo and video editor for making content for YouTube, Instagram and other platforms
+OpenAI|openai.com|AI research and deployment company behind ChatGPT and the GPT models
+Netlify|netlify.com|Platform for building web projects with AI or code and deploying them to production
+Tailscale|tailscale.com|Software for building secure private networks between devices, based on WireGuard
+Resend|resend.com|Email sending platform for developers, built to reach the inbox
+Twilio|twilio.com|Toolkit of communications, data and security APIs for building digital customer experiences
+Lovable|lovable.dev|Turns plain-language descriptions into hosted, full-stack software
+GitHub|github.com|Developer platform for hosting code and building, scaling and shipping software
+Apify|apify.com|Platform for web scraping and web data tools for AI builders
+Replit|replit.com|Browser-based coding environment that can also build and host apps from prompts
+Linear|linear.app|Issue tracking and planning system where teams and agents build products together
+Blacksmith|blacksmith.sh|Drop-in replacement for GitHub Actions runners that runs workflows faster and cheaper
+Juicebox|juicebox.ai|AI recruiting platform with agents that search for and source candidates
+Fireworks AI|fireworks.ai|Platform to run, combine and train open AI models for companies
+Paper|paper.design|Design tool where teams, coding agents, code and data share one canvas
+fal|fal.ai|Developer platform with APIs for image, video, audio and 3D generation, plus GPU hosting
+Manus|manus.im|General-purpose AI agent that carries out multi-step tasks on its own
+Base44|base44.com|Builds apps, websites and agents from plain-language descriptions, no coding needed
+Render|render.com|Cloud hosting platform for developers to deploy and run their apps
+PostHog|posthog.com|Open-source product analytics suite with session replay, feature flags, experiments and surveys
+HeyGen|heygen.com|Video platform that makes videos starring personal avatars, with translation and editing tools
+CodeRabbit|coderabbit.ai|Reviews code changes automatically, triages pull requests and scans code for security issues
+Modal|modal.com|Cloud platform for running data, AI and machine learning code on CPUs or GPUs
+DeepSeek|deepseek.com|Builds large language models, with a web chat, desktop app and developer API
+Substack|substack.com|Platform where writers, podcasters and creators publish and earn from paid subscribers
+Apollo|apollo.io|Go-to-market platform combining a contact database, AI research agents and outreach tools
+DataForSEO|dataforseo.com|Provides SEO and digital marketing data through APIs
+n8n|n8n.io|Platform for building automations and AI agents as workflows you can inspect
+Perplexity|perplexity.ai|Answer engine that searches the web and replies with a summary and cited sources
+ClickHouse|clickhouse.com|Open-source database and cloud platform for analytics, observability and security data workloads
+Neon|neon.com|Serverless Postgres-based backend with branching, auth, storage and functions, part of Databricks
+Runpod|runpod.io|Cloud with on-demand GPUs for training, fine-tuning and deploying AI models
+Genspark|genspark.ai|AI workspace where users hand off research, writing and other tasks to AI agents
+Browserbase|browserbase.com|Cloud browsers and web tools that let AI agents use websites
+Cerebras|cerebras.ai|Sells fast AI inference, built on its wafer-scale chip, via cloud or on-premises
+Fly.io|fly.io|Public cloud for developers that runs apps on its own hardware
+HeyReach|heyreach.io|LinkedIn outreach automation tool with unlimited sender accounts for a fixed price
+Windsor.ai|windsor.ai|Connects marketing and other data sources for analysis and AI-assisted reporting
+Meshy|meshy.ai|Turns text or images into 3D models in under a minute
+Gamma|gamma.app|Generates presentations, websites and social posts from a text prompt
+Tenable|tenable.com|Finds and prioritizes security weaknesses across IT, cloud and operational technology
+Metricool|metricool.com|Plans, publishes and measures social media posts from one dashboard
+Manychat|manychat.com|Automates replies and messages on Instagram, WhatsApp, TikTok and Messenger
+Scribe|scribehow.com|Records how people do their work and turns it into step-by-step guides
+Tavily|tavily.com|Search and web-extraction API that gives AI agents live web data
+Town|town.com|An assistant for each employee that handles tasks across email, calendars and chat
+Baseten|baseten.co|Hosts and runs AI models in production for developers and companies
+ConductorOne|conductorone.com|Manages and governs access for people, services and AI agents across company systems
+SMTP2GO|smtp2go.com|Email delivery service that sends and tracks messages for businesses
+Profound|tryprofound.com|Shows how brands appear in ChatGPT, Perplexity and other AI search answers
+Attio|attio.com|Customer relationship management software for tracking deals, accounts and pipeline
+Exa|exa.ai|Search engine and API built for AI applications to query the web
+Parallel|parallel.ai|Web search and data-extraction APIs that let AI agents read the web
+WorkOS|workos.com|APIs for adding single sign-on, directory sync and user management to software
+Clay|clay.com|Collects sales and marketing data and automates outreach workflows for go-to-market teams
+Daytona|daytona.io|Cloud sandboxes where AI-generated code can run in isolation
+Ashby|ashbyhq.com|Recruiting software combining applicant tracking, sourcing, scheduling and hiring analytics
+Conductor|conductor.com|Software for search and AI visibility, helping marketers create and track web content
+incident.io|incident.io|Helps engineering teams investigate, respond to and prevent software incidents
+Mobbin|mobbin.com|Searchable library of screenshots from real mobile and web apps for designers
+Screen Studio|screen.studio|Mac screen recorder that adds zooms, cursor motion and framing automatically
+Turbopuffer|turbopuffer.com|Search engine for vector and text data, stored on low-cost object storage
+Retell AI|retellai.com|Builds and runs AI voice agents that answer and make phone calls
+Bluebeam|bluebeam.com|Makes PDF-based markup and collaboration software for construction and design teams
+Instantly|instantly.ai|Cold email platform with lead database, email warmup and outreach automation
+Temporal|temporal.io|Open-source platform for writing backend workflows that resume exactly where they stopped after failures
+Aikido Security|aikido.dev|Security platform that scans code, cloud and runtime and automatically finds and fixes vulnerabilities
+LiveKit|livekit.io|Open-source toolkit and cloud for building real-time voice, video and AI agent apps
+Vast.ai|vast.ai|Marketplace for renting and hosting GPU computing power, with prices set by supply and demand
+Nooks|nooks.ai|Sells AI agents and tools that help sales reps prospect, call and manage deals
+Cal.com|cal.com|Open-source scheduling software that lets people and businesses let others book time with them
+Sanity|sanity.io|Content platform that stores structured content for websites, apps and AI agents
+DeepInfra|deepinfra.com|Hosts AI models behind APIs so developers can run them without managing GPUs
+Kling AI|klingai.com|Kuaishou's service that generates video from text prompts and images
+Rillet|rillet.com|Agentic ERP for real-time, audit-ready financials, automated accounting, and continuous close
+Bitwarden|bitwarden.com|Open-source password and secrets manager for individuals and businesses
+Clerk|clerk.com|Authentication and user management service for web and mobile app developers
+Nebius|nebius.com|Cloud provider renting GPU computing and tools to train and run AI models
+DigitalOcean|digitalocean.com|Cloud hosting provider offering virtual servers, managed databases and AI infrastructure to developers
+NinjaOne|ninjaone.com|Software that lets IT teams manage, automate and secure company devices in one platform
+OptiSigns|optisigns.com|Digital signage software that turns TVs and screens into displays for customers and staff
+Sendblue|sendblue.com|Lets businesses and developers send and receive real iMessages for sales outreach and AI agents
+Upstash|upstash.com|Serverless data platform offering Redis, vector database, messaging and workflows, billed by usage
+WeTransfer|wetransfer.com|Service for sending large files to other people by link or email
+Scrape.do|scrape.do|Web scraping API that handles proxies and CAPTCHAs to collect public website data
+Stedi|stedi.com|API-first healthcare clearinghouse for eligibility checks, claims and payer enrollment
+Superwhisper|superwhisper.com|Dictation app that turns speech into text in any app on Mac, Windows and phones
+E2B|e2b.dev|Open-source cloud sandboxes where AI agents can safely run code
+PlanetScale|planetscale.com|Cloud database platform for MySQL and Postgres, built to scale

@@ -92,6 +92,10 @@ const LISTS: Record<string, ListMeta> = {
     order: "roles",
     tag: "Founders Fund",
   },
+  "ramp-rate-top-100": {
+    name: "Ramp Rate Top 100 (2026)",
+    description: `The 100 fastest-growing software companies of 2026, ranked by Ramp from what businesses actually pay for on its cards and bill pay. ${FOLLOW}`,
+  },
 };
 
 const host = (u: string | null) => {
