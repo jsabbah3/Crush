@@ -107,53 +107,11 @@ export async function CollectionView({
   const noun = fn ? `${fn.label.toLowerCase()} roles` : "roles";
   const base = `/collections/${collection.slug}`;
 
-  return (
-    <div className="space-y-8">
-      <Link
-        href={fn ? base : "/collections"}
-        className="group inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-      >
-        <ArrowLeft className="size-3.5 transition-transform duration-[var(--dur-fast)] group-hover:-translate-x-0.5" />
-        {fn ? collection.name : "Collections"}
-      </Link>
-
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1.5">
-          <h1 className="font-heading text-[2rem] font-extrabold leading-[1.05] tracking-[-0.02em] sm:text-[2.5rem] text-balance">
-            {fn ? `${fn.label} jobs at ${subject}` : collection.name}
-          </h1>
-          {fn ? (
-            <p className="text-sm text-muted-foreground max-w-[62ch] leading-relaxed">
-              Every open {fn.label.toLowerCase()} role at the {all.length} companies in {collection.name}, read straight
-              from their job boards and checked daily.
-            </p>
-          ) : (
-            collection.description && (
-              <p className="text-sm text-muted-foreground max-w-[62ch] leading-relaxed">{collection.description}</p>
-            )
-          )}
-          <p className="font-mono text-xs text-muted-foreground tabular-nums">
-            {fn ? (
-              <>{totalRoles.toLocaleString()} open {noun} · {hiring} {hiring === 1 ? "company" : "companies"} hiring</>
-            ) : (
-              <>
-                {all.length} {all.length === 1 ? "company" : "companies"}
-                {totalRoles > 0 && <> · {hiring} hiring · {totalRoles.toLocaleString()} open {totalRoles === 1 ? "role" : "roles"}</>}
-              </>
-            )}
-            {fresh.total > 0 && <> · <span className="font-semibold text-primary">{fresh.total} new this week</span></>}
-          </p>
-        </div>
-
-        <TrackCollectionButton
-          companies={companies.map((c) => ({ id: c.id, name: c.name }))}
-          trackedIds={trackedIds}
-          userId={authUser?.id ?? null}
-        />
-      </div>
-
+  const rolePills = (
+    <>
       {kinds.length > 1 && (
         <nav aria-label="Kind of role" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          {!fn && <h2 className="label-caps mb-2.5 text-muted-foreground">Their open jobs, by kind of role</h2>}
           <ul className="flex gap-1.5 whitespace-nowrap sm:flex-wrap">
             {[{ slug: null, label: "All roles", count: all.reduce((n, c) => n + c._count.jobs, 0) }, ...kinds].map((k) => {
               const active = (fn?.slug ?? null) === k.slug;
@@ -181,6 +139,10 @@ export async function CollectionView({
         </nav>
       )}
 
+    </>
+  );
+  const subscribe = (
+    <>
       <CollectionSubscribe
         collectionId={collection.id}
         fn={fn?.slug ?? null}
@@ -189,6 +151,10 @@ export async function CollectionView({
         justConfirmed={justSubscribed}
       />
 
+    </>
+  );
+  const freshRoles = (
+    <>
       {fresh.roles.length > 0 && (
         <section aria-labelledby="new-this-week" className="space-y-2">
           <div className="flex items-baseline justify-between gap-4">
@@ -203,9 +169,13 @@ export async function CollectionView({
         </section>
       )}
 
+    </>
+  );
+  const companyGrid = (
+    <>
       <section aria-labelledby="companies" className="space-y-3">
         <h2 id="companies" className="font-heading text-xl font-bold tracking-[-0.01em]">
-          {fn ? `Companies hiring for ${fn.label.toLowerCase()}` : "The companies"}
+          {fn ? `Companies hiring for ${fn.label.toLowerCase()}` : `The ${all.length} companies`}
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {companies.map((company) => {
@@ -215,7 +185,7 @@ export async function CollectionView({
             return (
               <div
                 key={company.id}
-                className="flex flex-col gap-3 rounded-xl border border-border/60 bg-card p-5 transition-[border-color,box-shadow,transform] duration-[var(--dur-fast)] ease-[var(--ease-settle)] hover:border-border hover:shadow-sm hover:-translate-y-0.5"
+                className="flex flex-col gap-3 border border-border bg-card p-5 transition-[border-color,box-shadow,transform] duration-200 ease-[var(--ease-settle)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-foreground hover:shadow-[4px_4px_0_-1px_var(--foreground)]"
               >
                 <div className="flex items-start gap-3">
                   <CompanyLogo name={company.name} website={company.website} size="md" className="shrink-0" />
@@ -271,6 +241,60 @@ export async function CollectionView({
           })}
         </div>
       </section>
+    </>
+  );
+
+  return (
+    <div className="space-y-8">
+      <Link
+        href={fn ? base : "/collections"}
+        className="group inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+      >
+        <ArrowLeft className="size-3.5 transition-transform duration-[var(--dur-fast)] group-hover:-translate-x-0.5" />
+        {fn ? collection.name : "Collections"}
+      </Link>
+
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-1.5">
+          <h1 className="font-heading text-[2rem] font-extrabold leading-[1.05] tracking-[-0.02em] sm:text-[2.5rem] text-balance">
+            {fn ? `${fn.label} jobs at ${subject}` : collection.name}
+          </h1>
+          {fn ? (
+            <p className="text-sm text-muted-foreground max-w-[62ch] leading-relaxed">
+              Every open {fn.label.toLowerCase()} role at the {all.length} companies in {collection.name}, read straight
+              from their job boards and checked daily.
+            </p>
+          ) : (
+            collection.description && (
+              <p className="text-sm text-muted-foreground max-w-[62ch] leading-relaxed">{collection.description}</p>
+            )
+          )}
+          <p className="font-mono text-xs text-muted-foreground tabular-nums">
+            {fn ? (
+              <>{totalRoles.toLocaleString()} open {noun} · {hiring} {hiring === 1 ? "company" : "companies"} hiring</>
+            ) : (
+              <>
+                {all.length} {all.length === 1 ? "company" : "companies"}
+                {totalRoles > 0 && <> · {hiring} hiring · {totalRoles.toLocaleString()} open {totalRoles === 1 ? "role" : "roles"}</>}
+              </>
+            )}
+            {fresh.total > 0 && <> · <span className="font-semibold text-primary">{fresh.total} new this week</span></>}
+          </p>
+        </div>
+
+        <TrackCollectionButton
+          companies={companies.map((c) => ({ id: c.id, name: c.name }))}
+          trackedIds={trackedIds}
+          userId={authUser?.id ?? null}
+        />
+      </div>
+
+      {/* A role-type page leads with the roles; the collection itself with its companies. */}
+      {fn ? (
+        <>{rolePills}{subscribe}{freshRoles}{companyGrid}</>
+      ) : (
+        <>{companyGrid}{rolePills}{subscribe}</>
+      )}
     </div>
   );
 }
