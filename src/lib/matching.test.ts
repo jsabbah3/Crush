@@ -23,6 +23,15 @@ const TITLES: [title: string, roles: string[], match: boolean][] = [
   ["Sales Intern", ["sales"], false],
   ["Enterprise Account Executive, Healthcare", ["Enterprise AE"], true],
   ["Commercial Account Executive", ["Enterprise Account Executive"], false],
+  // Top-tier sales segments: one name stands for the others, in any order
+  ["Account Executive, Enterprise", ["Enterprise Account Executive"], true],
+  ["Senior Account Executive, Majors", ["Enterprise Account Executive"], true],
+  ["Strategic Account Executive", ["Enterprise AE"], true],
+  ["Senior Account Executive, Growth", ["Enterprise Account Executive"], false],
+  ["Account Executive, Commercial New Logo", ["Enterprise Account Executive"], false],
+  ["Enterprise Sales Engineer - Majors", ["Enterprise Account Executive"], false],
+  ["Sales Director, DACH", ["Enterprise Sales Director"], false],
+  ["Manager, Account Executives, Enterprise", ["Enterprise Account Executive"], false],
   ["Senior Product Manager, Growth", ["Senior PM"], true],
   // One-word roles count only in what the job is, not what it's about
   ["Account Executive, Startups - Grower", ["Startup"], false],
@@ -152,6 +161,9 @@ test("a Junior role does not fit someone filtering for Senior", () => {
 });
 test("a Director role does not fit someone filtering for Senior", () => {
   assert.equal(doesJobMatch(job("Director, Product Management"), ["Product Manager"], ["senior"], null, null), false);
+});
+test("a Director role fits someone filtering for Senior when their role names Director", () => {
+  assert.equal(doesJobMatch(job("Enterprise Sales Director - Majors", "", "US - Remote", true), ["Enterprise Account Executive", "Enterprise Sales Director"], ["senior"], null, "New York"), true);
 });
 test("the LangChain renewals role matches an Account Manager in New York", () => {
   assert.equal(doesJobMatch(job("Account Manager, Renewals & Expansion (East Coast)"), ["Account Manager", "Account Executive"], [], null, "New York"), true);

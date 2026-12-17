@@ -126,6 +126,20 @@ function managesTheRole(title: string, phrase: string): boolean {
 
 const MANAGER_ROLE = /\b(?:manager|director|head|lead|vp|chief)\b/;
 
+// The top tier of a sales org goes by different names — "Enterprise AE",
+// "Account Executive, Majors", "Strategic Account Executive", "Account
+// Executive, Enterprise". A role in that tier matches any of them, in any
+// order, as long as the title is the same job ("account executive").
+const TOP_SEGMENTS = ["enterprise", "large enterprise", "strategic", "majors", "major accounts", "named accounts", "global accounts"];
+const TOP_SEGMENT_PREFIX = new RegExp(`^(?:${TOP_SEGMENTS.map(escapeRe).join("|")})\\s+`);
+
+/** "Enterprise Account Executive" → "account executive"; null if the role isn't tiered. */
+function topSegmentBase(role: string): string | null {
+  const r = norm(role);
+  const base = r.replace(TOP_SEGMENT_PREFIX, "");
+  return base !== r && base ? base : null;
+}
+
 /** Does this job title count as one of the user's roles? */
 export function titleMatchesRoles(title: string, roleTitles: string[]): boolean {
   const core = titleCore(title);
@@ -142,6 +156,15 @@ export function titleMatchesRoles(title: string, roleTitles: string[]): boolean 
       if (!hasPhrase(where, phrase)) continue;
       if (!wantsManager && managesTheRole(title, phrase)) continue;
       return true;
+    }
+    const base = topSegmentBase(role);
+    if (base && TOP_SEGMENTS.some((seg) => hasPhrase(title, seg))) {
+      for (const phrase of expandRole(base)) {
+        if (phrase.length < 2) continue;
+        if (!hasPhrase(phrase.includes(" ") ? title : core, phrase)) continue;
+        if (!wantsManager && managesTheRole(title, phrase)) continue;
+        return true;
+      }
     }
   }
   return false;
@@ -286,11 +309,21 @@ export function doesJobMatch(
 
   if (!titleMatchesRoles(job.title, roleTitles)) return false;
 
-  // Seniority filter: if user specified levels, check title AND description
+  // Seniority filter: if user specified levels, check title AND description.
+  // A role that names its own level counts as wanting that level: someone
+  // tracking "Enterprise Sales Director" wants Director jobs even if their
+  // saved level is Senior.
   if (seniority.length > 0) {
     const detectedLevel = detectSeniority(job.title, job.description);
+    const wanted = [
+      ...seniority,
+      ...roleTitles
+        .filter((r) => titleMatchesRoles(job.title, [r]))
+        .map((r) => detectSeniority(r))
+        .filter((l): l is string => l !== null),
+    ];
     if (detectedLevel) {
-      if (!levelFits(detectedLevel, seniority)) return false;
+      if (!levelFits(detectedLevel, wanted)) return false;
     } else {
       // No seniority detected — benefit of the doubt for most roles,
       // but senior+ users should not see roles that are clearly scoped
