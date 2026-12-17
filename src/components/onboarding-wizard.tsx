@@ -10,14 +10,6 @@ import { saveOnboarding } from "@/app/actions/onboarding";
 import { analytics } from "@/lib/analytics";
 import { getRoleSuggestions, normalizeLinkedinUrl } from "@/lib/role-suggestions";
 
-const SENIORITY = [
-  { label: "Junior", kw: "junior" },
-  { label: "Mid", kw: "mid" },
-  { label: "Senior", kw: "senior" },
-  { label: "Staff", kw: "staff" },
-  { label: "Lead", kw: "lead" },
-];
-
 type Collection = {
   id: string;
   name: string;
@@ -80,7 +72,6 @@ export function OnboardingWizard({ collections }: Props) {
   // Step 2 state — roles & preferences
   const [roleInput, setRoleInput] = useState("");
   const [roles, setRoles] = useState<string[]>([]);
-  const [seniority, setSeniority] = useState<string[]>([]);
   const [remote, setRemote] = useState<"any" | "remote" | "onsite">("any");
   const [location, setLocation] = useState("");
 
@@ -118,7 +109,6 @@ export function OnboardingWizard({ collections }: Props) {
       await saveOnboarding(
         {
           roles,
-          seniority,
           remoteOnly: remote === "remote" ? true : remote === "onsite" ? false : null,
           locationFilter: remote === "onsite" && location.trim() ? location.trim() : null,
           linkedinUrl,
@@ -295,31 +285,6 @@ export function OnboardingWizard({ collections }: Props) {
                 ))}
               </div>
             )}
-          </div>
-
-          {/* Seniority */}
-          <div className="space-y-2">
-            <p className="text-sm font-medium">Seniority level</p>
-            <p className="text-xs text-muted-foreground">Leave blank to match any level.</p>
-            <div className="flex flex-wrap gap-2">
-              {SENIORITY.map(({ label, kw }) => {
-                const active = seniority.includes(kw);
-                return (
-                  <button
-                    key={kw}
-                    type="button"
-                    onClick={() =>
-                      setSeniority((p) =>
-                        p.includes(kw) ? p.filter((k) => k !== kw) : [...p, kw]
-                      )
-                    }
-                    className={`${pillBase} ${active ? pillActive : pillInactive}`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
           </div>
 
           {/* Work arrangement */}
@@ -603,13 +568,6 @@ export function OnboardingWizard({ collections }: Props) {
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">Any role (no filter set)</p>
-          )}
-          {seniority.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mt-1">
-              {seniority.map((s) => (
-                <Badge key={s} variant="outline" className="capitalize">{s}</Badge>
-              ))}
-            </div>
           )}
           <p className="text-sm text-muted-foreground">
             {remote === "remote"

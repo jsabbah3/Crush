@@ -3,7 +3,6 @@ import { relevantCompanyWhere } from "@/lib/company-relevance";
 import { doesJobMatch, expandRoleTitles } from "@/lib/matching";
 
 type Prefs = {
-  seniority?: string[];
   remoteOnly?: boolean | null;
   locationFilter?: string | null;
 } | null;
@@ -55,7 +54,7 @@ export async function getAlsoOpen(
   });
 
   const fits = candidates.filter((j) =>
-    doesJobMatch(j, roleTitles, prefs?.seniority ?? [], prefs?.remoteOnly ?? null, prefs?.locationFilter ?? null),
+    doesJobMatch(j, roleTitles, prefs?.remoteOnly ?? null, prefs?.locationFilter ?? null),
   );
 
   const similar = new Set(industries);

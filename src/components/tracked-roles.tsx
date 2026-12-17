@@ -6,14 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { addTrackedRole, removeTrackedRole, saveUserPreferences } from "@/app/actions/roles";
 
-const SENIORITY = [
-  { label: "Junior", kw: "junior" },
-  { label: "Mid", kw: "mid" },
-  { label: "Senior", kw: "senior" },
-  { label: "Staff", kw: "staff" },
-  { label: "Lead", kw: "lead" },
-];
-
 // Common role titles for typeahead suggestions
 const ROLE_SUGGESTIONS = [
   // Engineering
@@ -62,14 +54,12 @@ const BROAD = 60;
 export function TrackedRoles({
   initialRoles,
   trackedCount,
-  initialSeniority,
   initialRemoteOnly,
   initialLocationFilter,
   showFilters = true,
 }: {
   initialRoles: Role[];
   trackedCount: number;
-  initialSeniority: string[];
   initialRemoteOnly: boolean | null;
   initialLocationFilter: string | null;
   showFilters?: boolean;
@@ -93,7 +83,6 @@ export function TrackedRoles({
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [highlightIdx, setHighlightIdx] = useState(0);
   const inputWrapRef = useRef<HTMLDivElement>(null);
-  const [seniority, setSeniority] = useState<string[]>(initialSeniority);
   const [remote, setRemote] = useState<"any" | "remote" | "onsite">(
     initialRemoteOnly === true ? "remote" : initialRemoteOnly === false ? "onsite" : "any"
   );
@@ -183,7 +172,6 @@ export function TrackedRoles({
   function handleSavePrefs() {
     startTransition(async () => {
       await saveUserPreferences({
-        seniority,
         remoteOnly: remote === "remote" ? true : remote === "onsite" ? false : null,
         locationFilter: location.trim() || null,
       });
@@ -317,37 +305,12 @@ export function TrackedRoles({
           onClick={toggleFilters}
           className="w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
         >
-          <span>Filters — seniority, location &amp; work arrangement</span>
+          <span>Filters — location &amp; work arrangement</span>
           <ChevronDown className={`size-3.5 transition-transform ${filtersOpen ? "rotate-180" : ""}`} />
         </button>
 
         {filtersOpen && (
           <div className="px-3 pb-3 space-y-4 border-t pt-3">
-            {/* Seniority */}
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Seniority</p>
-              <div className="flex flex-wrap gap-1.5">
-                {SENIORITY.map(({ label, kw }) => {
-                  const active = seniority.includes(kw);
-                  return (
-                    <button
-                      key={kw}
-                      type="button"
-                      onClick={() =>
-                        setSeniority((p) =>
-                          p.includes(kw) ? p.filter((k) => k !== kw) : [...p, kw]
-                        )
-                      }
-                      className={`${pillBase} ${active ? pillActive : pillInactive}`}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="text-xs text-muted-foreground">Leave empty to match any seniority level.</p>
-            </div>
-
             {/* Geography */}
             <div className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Geography</p>

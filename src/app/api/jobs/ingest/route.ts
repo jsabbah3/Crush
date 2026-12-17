@@ -67,13 +67,13 @@ export async function POST(request: NextRequest) {
     rolesByUserId.get(r.userId)!.push(r.title);
   }
 
-  type UserPrefs = { seniority?: string[]; remoteOnly?: boolean | null; locationFilter?: string | null };
+  type UserPrefs = { remoteOnly?: boolean | null; locationFilter?: string | null };
 
   const matchIds: string[] = [];
   for (const tc of tracked) {
     const prefs = tc.user.defaultCriteria as UserPrefs | null;
     const userRoles = rolesByUserId.get(tc.userId) ?? [];
-    if (doesJobMatch(job, userRoles, prefs?.seniority ?? [], prefs?.remoteOnly ?? null, prefs?.locationFilter ?? null)) {
+    if (doesJobMatch(job, userRoles, prefs?.remoteOnly ?? null, prefs?.locationFilter ?? null)) {
       const match = await prisma.match.create({
         data: { trackedCompanyId: tc.id, jobId: job.id },
       });

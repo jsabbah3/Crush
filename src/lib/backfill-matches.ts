@@ -2,7 +2,6 @@ import { prisma } from "@/lib/prisma";
 import { doesJobMatch } from "@/lib/matching";
 
 type UserPrefs = {
-  seniority?: string[];
   remoteOnly?: boolean | null;
   locationFilter?: string | null;
 };
@@ -60,7 +59,6 @@ export async function backfillMatches(userId: string, companyIds: string[] | nul
     if (!doesJobMatch(
       job,
       roleTitles,
-      prefs?.seniority ?? [],
       prefs?.remoteOnly ?? null,
       prefs?.locationFilter ?? null,
     )) continue;

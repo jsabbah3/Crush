@@ -12,7 +12,6 @@ import { agoShort, getOutlook, OUTLOOK_DAYS } from "@/lib/outlook";
 import { listedCollections } from "@/lib/collections";
 
 type UserPrefs = {
-  seniority?: string[];
   remoteOnly?: boolean | null;
   locationFilter?: string | null;
 };
