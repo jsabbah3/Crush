@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ExternalLink, Users } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Button } from "@/components/ui/button";
 import { PageView } from "@/components/page-analytics";
@@ -66,8 +66,7 @@ export default async function TodayPage({
 }: {
   searchParams: Promise<{ tab?: string; view?: string }>;
 }) {
-  const supabase = await createClient();
-  const { data: { user: authUser } } = await supabase.auth.getUser();
+  const authUser = await getAuthUser();
   if (!authUser) redirect("/login");
 
   const { tab, view } = await searchParams;

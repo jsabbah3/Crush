@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { SiteNav } from "@/components/site-nav";
 import { DashboardNav } from "@/components/nav";
@@ -8,8 +8,7 @@ export default async function BrowseLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createClient();
-  const { data: { user: authUser } } = await supabase.auth.getUser();
+  const authUser = await getAuthUser();
 
   if (authUser) {
     const [profile, trackedIds] = await Promise.all([

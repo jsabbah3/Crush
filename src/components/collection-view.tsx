@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ExternalLink, Users } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
 import { CompanyLogo } from "@/components/company-logo";
@@ -62,8 +62,7 @@ export async function CollectionView({
   /** 1-based page of the company grid. */
   page?: number;
 }) {
-  const supabase = await createClient();
-  const { data: { user: authUser } } = await supabase.auth.getUser();
+  const authUser = await getAuthUser();
 
   const all = collection.companies.map((cc) => cc.company);
   const ids = all.map((c) => c.id);

@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { listedCollections } from "@/lib/collections";
 
@@ -14,7 +15,7 @@ export type CollectionTileData = {
  * Listed collections as tiles: name, blurb, first few logos, company and
  * open-role counts. Pass `companyId` for only the collections that company is in.
  */
-export async function getCollectionTiles({ companyId }: { companyId?: string } = {}): Promise<CollectionTileData[]> {
+async function loadCollectionTiles(companyId: string | null): Promise<CollectionTileData[]> {
   const [cols, roleRows] = await Promise.all([
     prisma.collection.findMany({
       where: { ...listedCollections, ...(companyId ? { companies: { some: { companyId } } } : {}) },
@@ -49,4 +50,11 @@ export async function getCollectionTiles({ companyId }: { companyId?: string } =
     openRoles: roles.get(c.id) ?? 0,
     logos: c.companies.map(({ company }) => company),
   }));
+}
+
+const cachedTiles = unstable_cache(loadCollectionTiles, ["collection-tiles-v1"], { revalidate: 600 });
+
+/** Cached for 10 minutes — the same for every visitor, and the role counts scan every open job. */
+export function getCollectionTiles({ companyId }: { companyId?: string } = {}): Promise<CollectionTileData[]> {
+  return cachedTiles(companyId ?? null);
 }

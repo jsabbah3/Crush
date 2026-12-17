@@ -1,10 +1,9 @@
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 /** What the header needs for a signed-in visitor on a cached page. */
 export async function GET() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getAuthUser();
   const headers = { "cache-control": "private, no-store" };
   if (!user) return Response.json({ user: null, unreadMatches: 0 }, { headers });
 

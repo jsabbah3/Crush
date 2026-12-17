@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { relevantCompanyWhere } from "@/lib/company-relevance";
 import { Button } from "@/components/ui/button";
@@ -114,8 +114,7 @@ export default async function HomePage({
   const { code } = await searchParams;
   if (code) redirect(`/api/auth/callback?code=${code}`);
 
-  const supabase = await createClient();
-  const { data: { user: authUser } } = await supabase.auth.getUser();
+  const authUser = await getAuthUser();
   if (authUser) redirect("/dashboard");
 
   const [{ companyCount, openRoleCount, popularRows, collections }, fresh] = await Promise.all([

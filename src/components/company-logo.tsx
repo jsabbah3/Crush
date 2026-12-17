@@ -70,6 +70,8 @@ export function CompanyLogo({
         <img
           src={currentSrc}
           alt={name}
+          loading="lazy"
+          decoding="async"
           onError={() => setSrcIndex((i) => i + 1)}
           className="block size-full object-contain"
         />
