@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -8,8 +8,7 @@ import { prisma } from "@/lib/prisma";
  */
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getAuthUser();
   if (!user) return Response.json({ userId: null, tracked: null, matches: [], network: [] }, { headers: { "cache-control": "private, no-store" } });
 
   const company = await prisma.company.findUnique({ where: { slug }, select: { id: true, name: true, website: true } });

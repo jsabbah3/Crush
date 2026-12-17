@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { unstable_cache } from "next/cache";
 import { cn } from "@/lib/utils";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { relevantCompanyWhere, relevantCompanySql } from "@/lib/company-relevance";
@@ -212,13 +213,43 @@ async function fetchByOrm(q: string, industry: string, vc: string, sort: Exclude
   }));
 }
 
+// The company list and industry facets are the same for everyone and the
+// "most active" sort aggregates every job; cache them for 10 minutes.
+// unstable_cache round-trips through JSON, so dates come back as strings.
+const cachedBrowse = unstable_cache(
+  (q: string, industry: string, vc: string, sort: Sort) =>
+    sort === "active" ? fetchByActive(q, industry, vc) : fetchByOrm(q, industry, vc, sort),
+  ["browse-companies-v1"],
+  { revalidate: 600 },
+);
+const toDate = (d: Date | string | null) => (d ? new Date(d) : null);
+async function browseCompanies(q: string, industry: string, vc: string, sort: Sort): Promise<BrowseCompany[]> {
+  const rows = await cachedBrowse(q, industry, vc, sort);
+  return rows.map((r) => ({
+    ...r,
+    recentlyFundedAt: toDate(r.recentlyFundedAt),
+    listedAt: toDate(r.listedAt),
+    jobs: r.jobs.map((j) => ({ postedAt: toDate(j.postedAt) })),
+  }));
+}
+const cachedIndustries = unstable_cache(
+  () =>
+    prisma.company.groupBy({
+      by: ["industry"],
+      where: { industry: { not: null } },
+      _count: true,
+      orderBy: { _count: { industry: "desc" } },
+    }),
+  ["browse-industries-v1"],
+  { revalidate: 3600 },
+);
+
 export default async function CompaniesPage({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string; industry?: string; sort?: string; vc?: string; view?: string }>;
 }) {
-  const supabase = await createClient();
-  const { data: { user: authUser } } = await supabase.auth.getUser();
+  const authUser = await getAuthUser();
 
   const { q = "", industry = "", sort: rawSort = "", vc = "", view = "" } = await searchParams;
   const sort: Sort = VALID_SORTS.includes(rawSort as Sort) ? (rawSort as Sort) : "active";
@@ -269,16 +300,11 @@ export default async function CompaniesPage({
 
   // Browse view (logged out or ?view=browse)
   const [companies, tracked, industries, connectionRows] = await Promise.all([
-    sort === "active" ? fetchByActive(q, industry, vc) : fetchByOrm(q, industry, vc, sort),
+    browseCompanies(q, industry, vc, sort),
     authUser
       ? prisma.trackedCompany.findMany({ where: { userId: authUser.id }, select: { id: true, companyId: true } })
       : Promise.resolve([] as { id: string; companyId: string }[]),
-    prisma.company.groupBy({
-      by: ["industry"],
-      where: { industry: { not: null } },
-      _count: true,
-      orderBy: { _count: { industry: "desc" } },
-    }),
+    cachedIndustries(),
     authUser
       ? prisma.linkedInConnection.groupBy({
           by: ["companyId"],

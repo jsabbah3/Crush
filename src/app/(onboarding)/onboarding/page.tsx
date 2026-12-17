@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { OnboardingWizard } from "@/components/onboarding-wizard";
 import { listedCollections } from "@/lib/collections";
@@ -9,8 +9,7 @@ export const metadata = {
 };
 
 export default async function OnboardingPage() {
-  const supabase = await createClient();
-  const { data: { user: authUser } } = await supabase.auth.getUser();
+  const authUser = await getAuthUser();
   if (!authUser) redirect("/login");
 
   const [user, collections] = await Promise.all([
