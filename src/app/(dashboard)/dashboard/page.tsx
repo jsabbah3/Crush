@@ -22,7 +22,6 @@ import { ApplicationStatus } from "@/generated/prisma/enums";
 export const metadata = { title: "Today — Crush" };
 
 type UserPrefs = {
-  seniority?: string[];
   remoteOnly?: boolean | null;
   locationFilter?: string | null;
 };
@@ -95,7 +94,6 @@ export default async function TodayPage({
 
   const raw = (dbUser?.defaultCriteria ?? {}) as UserPrefs;
   const prefs = {
-    seniority: raw.seniority ?? [],
     remoteOnly: raw.remoteOnly ?? null,
     locationFilter: raw.locationFilter ?? null,
   };
@@ -122,7 +120,6 @@ export default async function TodayPage({
               <TrackedRoles
                 initialRoles={trackedRoles}
                 trackedCount={tracked.length}
-                initialSeniority={prefs.seniority}
                 initialRemoteOnly={prefs.remoteOnly}
                 initialLocationFilter={prefs.locationFilter}
                 showFilters={false}

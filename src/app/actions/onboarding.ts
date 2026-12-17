@@ -7,7 +7,6 @@ import { createClient } from "@/lib/supabase/server";
 
 type Criteria = {
   roles: string[];
-  seniority: string[];
   remoteOnly: boolean | null;
   locationFilter: string | null;
   linkedinUrl?: string | null;
@@ -27,7 +26,6 @@ export async function saveOnboarding(
       where: { id: authUser.id },
       data: {
         defaultCriteria: {
-          seniority: criteria.seniority,
           remoteOnly: criteria.remoteOnly,
           locationFilter: criteria.locationFilter,
         },

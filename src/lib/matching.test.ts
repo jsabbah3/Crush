@@ -153,18 +153,12 @@ for (const [title, description, level] of LEVELS) {
 const job = (title: string, description = "", location: string | null = "New York, NY", remote = false) =>
   ({ title, description, location, remote }) as unknown as Job;
 
-test("a Lead role fits someone filtering for Senior", () => {
-  assert.equal(doesJobMatch(job("Strategic Partnerships Lead, Education"), ["partnerships"], ["mid", "senior"], null, null), true);
+test("level never filters: a Director job matches a Director role", () => {
+  assert.equal(doesJobMatch(job("Enterprise Sales Director - Majors", "", "US - Remote", true), ["Enterprise Account Executive", "Enterprise Sales Director"], null, "New York"), true);
 });
-test("a Junior role does not fit someone filtering for Senior", () => {
-  assert.equal(doesJobMatch(job("Associate Product Manager"), ["Product Manager"], ["senior"], null, null), false);
-});
-test("a Director role does not fit someone filtering for Senior", () => {
-  assert.equal(doesJobMatch(job("Director, Product Management"), ["Product Manager"], ["senior"], null, null), false);
-});
-test("a Director role fits someone filtering for Senior when their role names Director", () => {
-  assert.equal(doesJobMatch(job("Enterprise Sales Director - Majors", "", "US - Remote", true), ["Enterprise Account Executive", "Enterprise Sales Director"], ["senior"], null, "New York"), true);
+test("level never filters: an Associate PM matches a PM role", () => {
+  assert.equal(doesJobMatch(job("Associate Product Manager"), ["Product Manager"], null, null), true);
 });
 test("the LangChain renewals role matches an Account Manager in New York", () => {
-  assert.equal(doesJobMatch(job("Account Manager, Renewals & Expansion (East Coast)"), ["Account Manager", "Account Executive"], [], null, "New York"), true);
+  assert.equal(doesJobMatch(job("Account Manager, Renewals & Expansion (East Coast)"), ["Account Manager", "Account Executive"], null, "New York"), true);
 });

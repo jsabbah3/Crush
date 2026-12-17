@@ -5,7 +5,7 @@ import { doesJobMatch, expandRoleTitles } from "@/lib/matching";
 
 const DAYS = 90;
 
-type Prefs = { seniority?: string[]; remoteOnly?: boolean | null; locationFilter?: string | null } | null;
+type Prefs = { remoteOnly?: boolean | null; locationFilter?: string | null } | null;
 
 /**
  * "What would this role title have matched?" — shown while someone types a
@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
   });
 
   const hits = jobs.filter((j) =>
-    doesJobMatch(j, [title], prefs?.seniority ?? [], prefs?.remoteOnly ?? null, prefs?.locationFilter ?? null),
+    doesJobMatch(j, [title], prefs?.remoteOnly ?? null, prefs?.locationFilter ?? null),
   );
   const examples = [...new Set(hits.map((j) => j.title.trim()))].slice(0, 4);
 

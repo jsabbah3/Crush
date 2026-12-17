@@ -50,7 +50,7 @@ export async function removeTrackedRole(id: string) {
   return { success: true };
 }
 
-type UserPrefs = { seniority?: string[]; remoteOnly?: boolean | null; locationFilter?: string | null };
+type UserPrefs = { remoteOnly?: boolean | null; locationFilter?: string | null };
 
 async function pruneStaleMatches(userId: string) {
   const [dbUser, roles, trackedCompanies] = await Promise.all([
@@ -75,7 +75,7 @@ async function pruneStaleMatches(userId: string) {
   for (const match of matches) {
     // If no roles left, everything is stale
     if (roleTitles.length === 0) { toStaleIds.push(match.id); continue; }
-    if (!doesJobMatch(match.job, roleTitles, prefs?.seniority ?? [], prefs?.remoteOnly ?? null, prefs?.locationFilter ?? null)) {
+    if (!doesJobMatch(match.job, roleTitles, prefs?.remoteOnly ?? null, prefs?.locationFilter ?? null)) {
       toStaleIds.push(match.id);
     }
   }
@@ -91,7 +91,6 @@ async function pruneStaleMatches(userId: string) {
 }
 
 export async function saveUserPreferences(prefs: {
-  seniority: string[];
   remoteOnly: boolean | null;
   locationFilter: string | null;
 }) {

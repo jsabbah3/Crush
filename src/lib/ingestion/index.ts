@@ -15,7 +15,6 @@ import { roleFunction } from "@/lib/role-function";
 import { ATS_SOURCES } from "@/lib/ats-sources";
 
 type UserPrefs = {
-  seniority?: string[];
   remoteOnly?: boolean | null;
   locationFilter?: string | null;
 };
@@ -200,7 +199,6 @@ async function persistJobs(
         doesJobMatch(
           job,
           userRoles,
-          prefs?.seniority ?? [],
           prefs?.remoteOnly ?? null,
           prefs?.locationFilter ?? null,
         )

@@ -11,7 +11,6 @@ export type Outlook = {
 export const OUTLOOK_DAYS = 90;
 
 type Prefs = {
-  seniority?: string[];
   remoteOnly?: boolean | null;
   locationFilter?: string | null;
 } | null;
@@ -56,7 +55,7 @@ export async function getOutlook(
   });
 
   for (const job of jobs) {
-    if (!doesJobMatch(job, roleTitles, prefs?.seniority ?? [], prefs?.remoteOnly ?? null, prefs?.locationFilter ?? null)) {
+    if (!doesJobMatch(job, roleTitles, prefs?.remoteOnly ?? null, prefs?.locationFilter ?? null)) {
       continue;
     }
     const cur = out.get(job.companyId) ?? { matched: 0, lastAt: null };

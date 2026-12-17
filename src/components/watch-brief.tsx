@@ -5,14 +5,9 @@ import Link from "next/link";
 import { TrackedRoles } from "@/components/tracked-roles";
 
 type Prefs = {
-  seniority: string[];
   remoteOnly: boolean | null;
   locationFilter: string | null;
 };
-
-function cap(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ");
-}
 
 function where(p: Prefs): string | null {
   if (p.remoteOnly === true) return "remote only";
@@ -69,10 +64,6 @@ export function WatchBrief({
           <span className="text-muted-foreground">
             {" · "}
             <button type="button" onClick={open} className={edit}>
-              {prefs.seniority.length > 0 ? prefs.seniority.map(cap).join(", ") : "any level"}
-            </button>
-            {" · "}
-            <button type="button" onClick={open} className={edit}>
               {loc ?? "anywhere"}
             </button>
           </span>
@@ -101,7 +92,6 @@ export function WatchBrief({
           <TrackedRoles
             initialRoles={roles}
             trackedCount={companyCount}
-            initialSeniority={prefs.seniority}
             initialRemoteOnly={prefs.remoteOnly}
             initialLocationFilter={prefs.locationFilter}
           />

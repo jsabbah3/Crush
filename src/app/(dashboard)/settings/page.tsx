@@ -12,7 +12,6 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { signOut } from "@/app/actions/auth";
 
 type UserPrefs = {
-  seniority?: string[];
   remoteOnly?: boolean | null;
   locationFilter?: string | null;
 };
@@ -84,7 +83,6 @@ export default async function SettingsPage() {
           <TrackedRoles
             initialRoles={trackedRoles}
             trackedCount={trackedCount}
-            initialSeniority={prefs?.seniority ?? []}
             initialRemoteOnly={prefs?.remoteOnly ?? null}
             initialLocationFilter={prefs?.locationFilter ?? null}
           />

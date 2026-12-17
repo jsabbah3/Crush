@@ -275,24 +275,9 @@ export function detectSeniority(title: string, description?: string): string | n
   return null;
 }
 
-// Neighbouring senior levels overlap in practice: a "Partnerships Lead" is
-// usually a senior IC, and companies use Staff/Lead/Senior interchangeably.
-// Junior and mid stay strict — that's the line people filter on.
-const ADJACENT: Record<string, string[]> = {
-  senior: ["lead"],
-  lead: ["senior", "staff"],
-  staff: ["lead", "principal"],
-  principal: ["staff"],
-};
-
-function levelFits(level: string, wanted: string[]): boolean {
-  return wanted.includes(level) || wanted.some((w) => ADJACENT[w]?.includes(level));
-}
-
 export function doesJobMatch(
   job: Job,
   roleTitles: string[],
-  seniority: string[],
   remoteOnly: boolean | null,
   locationFilter: string | null,
 ): boolean {
@@ -307,39 +292,8 @@ export function doesJobMatch(
   // role (dashboard + matches page) before anything matches.
   if (roleTitles.length === 0) return false;
 
-  if (!titleMatchesRoles(job.title, roleTitles)) return false;
-
-  // Seniority filter: if user specified levels, check title AND description.
-  // A role that names its own level counts as wanting that level: someone
-  // tracking "Enterprise Sales Director" wants Director jobs even if their
-  // saved level is Senior.
-  if (seniority.length > 0) {
-    const detectedLevel = detectSeniority(job.title, job.description);
-    const wanted = [
-      ...seniority,
-      ...roleTitles
-        .filter((r) => titleMatchesRoles(job.title, [r]))
-        .map((r) => detectSeniority(r))
-        .filter((l): l is string => l !== null),
-    ];
-    if (detectedLevel) {
-      if (!levelFits(detectedLevel, wanted)) return false;
-    } else {
-      // No seniority detected — benefit of the doubt for most roles,
-      // but senior+ users should not see roles that are clearly scoped
-      // below their level even if we couldn't parse the exact keyword.
-      // This catches patterns like "Level I", "I (", "- I " in titles.
-      const isSeniorUser = seniority.some((s) =>
-        ["senior", "staff", "principal", "lead", "director", "vp", "executive"].includes(s)
-      );
-      if (isSeniorUser) {
-        const t = job.title.toLowerCase();
-        // Exclude obvious junior-tier patterns not caught by keyword map
-        const juniorPatterns = [/ i$/, / i /, /\(i\)/, /level i\b/, /- i$/, /grade [1-2]\b/];
-        if (juniorPatterns.some((p) => p.test(t))) return false;
-      }
-    }
-  }
-
-  return true;
+  // No seniority filter: the role title says the level ("Senior PM",
+  // "Enterprise Sales Director"), and a separate level filter only ever
+  // threw out jobs people wanted.
+  return titleMatchesRoles(job.title, roleTitles);
 }
